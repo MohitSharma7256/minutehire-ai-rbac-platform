@@ -1,0 +1,66 @@
+erDiagram
+    USERS ||--o{ CONVERSATIONS : "owns"
+    USERS ||--o{ ACTIVITY_LOGS : "generates"
+    CONVERSATIONS ||--o{ MESSAGES : "contains"
+    CONVERSATIONS ||--o{ ACTIVITY_LOGS : "records (logical)"
+
+    USERS {
+        TEXT id PK
+        TEXT name
+        TEXT email UK
+        TEXT password_hash
+        TEXT role
+        INTEGER is_active
+        TEXT subject
+        TEXT grade_level
+        TEXT last_login_at
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    CONVERSATIONS {
+        TEXT id PK
+        TEXT user_id FK
+        TEXT title
+        TEXT role_context
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    MESSAGES {
+        TEXT id PK
+        TEXT conversation_id FK
+        TEXT role
+        TEXT content
+        TEXT source
+        TEXT client_message_id
+        TEXT provider
+        TEXT model
+        INTEGER tokens_in
+        INTEGER tokens_out
+        INTEGER latency_ms
+        TEXT created_at
+    }
+
+    ACTIVITY_LOGS {
+        TEXT id PK
+        TEXT user_id FK
+        TEXT user_email
+        TEXT user_name
+        TEXT user_role
+        TEXT conversation_id
+        TEXT message_id
+        TEXT prompt_text
+        TEXT response_text
+        TEXT status
+        TEXT error_code
+        TEXT error_message
+        TEXT source
+        TEXT provider
+        TEXT model
+        INTEGER latency_ms
+        INTEGER tokens_in
+        INTEGER tokens_out
+        TEXT request_id
+        TEXT created_at
+    }

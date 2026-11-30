@@ -1,0 +1,49 @@
+{
+  "name": "minutehire-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MinuteHire AI — role-based AI conversation platform (Admin, Teacher, Student)",
+  "scripts": {
+    "dev:api": "wrangler dev",
+    "predev:web": "node scripts/copy-swagger-ui.mjs",
+    "dev:web": "vite --config web/vite.config.ts",
+    "prebuild:web": "node scripts/copy-swagger-ui.mjs",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:api": "node scripts/build-worker.mjs",
+    "build": "npm run build:web && npm run build:api",
+    "db:local:init": "wrangler d1 execute minutehire-ai --local --file=./server/migrations/001_init.sql",
+    "er": "node scripts/generate-er-diagram.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@tanstack/react-query": "^5.62.7",
+    "clsx": "^2.1.1",
+    "hono": "^4.6.14",
+    "jose": "^5.9.6",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "sarvamai": "^1.1.23",
+    "tailwind-merge": "^2.5.5",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.24.2",
+    "swagger-ui-dist": "^5.18.2",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8",
+    "wrangler": "^3.99.0"
+  }
+}

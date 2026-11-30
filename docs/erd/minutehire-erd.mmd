@@ -1,0 +1,124 @@
+erDiagram
+    %% =========================================================================
+    %% MinuteHire AI — Entity Relationship Diagram (SQLite / Cloudflare D1)
+    %% Production-Accurate Schema Model (Task 2: Backend + RBAC + AI Voice)
+    %% Source: server/migrations/001_init.sql & miniflare SQLite inspection
+    %% =========================================================================
+
+    %% Physical Foreign Key Constraints (DDL-Enforced)
+    users ||--o{ conversations : "owns (1:N, ON DELETE CASCADE)"
+    conversations ||--o{ messages : "contains (1:N, ON DELETE CASCADE)"
+    users |o--o{ activity_logs : "initiates (1:N, ON DELETE SET NULL)"
+    users |o--o{ role_invitations : "creates (1:N, ON DELETE SET NULL)"
+    users ||--o{ email_verification_tokens : "receives (1:N, ON DELETE CASCADE)"
+
+    %% Application-Level / Logical Relationships (No Physical DDL Constraint)
+    conversations |o--o{ activity_logs : "referenced_in (1:N, logical)"
+    messages |o--o| activity_logs : "triggers (1:1, logical)"
+    users |o--o{ auth_events : "audits (1:N, logical)"
+
+    %% -------------------------------------------------------------------------
+    %% GROUP 1: Identity & Authentication
+    %% -------------------------------------------------------------------------
+    users {
+        TEXT id PK "UUID primary key"
+        TEXT name "Full name"
+        TEXT email UK "Case-insensitive unique email"
+        TEXT password_hash "Salted password hash (never plaintext)"
+        TEXT role "CHECK ('ADMIN', 'TEACHER', 'STUDENT')"
+        INTEGER is_active "Default 1 (0 = pending/inactive)"
+        TEXT subject "Teacher specialization (optional)"
+        TEXT grade_level "Student grade level (optional)"
+        TEXT email_verified_at "Email verification timestamp"
+        TEXT last_login_at "Last login timestamp"
+        TEXT created_at "ISO 8601 UTC timestamp"
+        TEXT updated_at "ISO 8601 UTC timestamp"
+    }
+
+    auth_events {
+        TEXT id PK "UUID primary key"
+        TEXT event "Event identifier (e.g. STUDENT_REGISTERED)"
+        TEXT outcome "CHECK ('SUCCESS', 'FAILED')"
+        TEXT email "Target email address (optional)"
+        TEXT user_id "Logical FK -> users.id (persists on user purge)"
+        TEXT role "Role context (optional)"
+        TEXT reason "Failure or status reason code"
+        TEXT ip "Client IP address (optional)"
+        TEXT created_at "ISO 8601 UTC timestamp"
+    }
+
+    %% -------------------------------------------------------------------------
+    %% GROUP 2: Conversations & AI Interactions
+    %% -------------------------------------------------------------------------
+    conversations {
+        TEXT id PK "UUID primary key"
+        TEXT user_id FK "References users(id) ON DELETE CASCADE"
+        TEXT title "Session title (Default: 'New conversation')"
+        TEXT role_context "Role prompt context ('TEACHER', 'STUDENT')"
+        TEXT created_at "ISO 8601 UTC timestamp"
+        TEXT updated_at "ISO 8601 UTC timestamp"
+    }
+
+    messages {
+        TEXT id PK "UUID primary key"
+        TEXT conversation_id FK "References conversations(id) ON DELETE CASCADE"
+        TEXT role "CHECK ('USER', 'ASSISTANT')"
+        TEXT content "Message body text"
+        TEXT source "CHECK ('TEXT', 'VOICE') Default 'TEXT'"
+        TEXT client_message_id UK "Client UUID (partial unique dedupe index)"
+        TEXT provider "LLM provider (e.g. openrouter, sarvam)"
+        TEXT model "Model identifier"
+        INTEGER tokens_in "Prompt tokens"
+        INTEGER tokens_out "Completion tokens"
+        INTEGER latency_ms "Inference latency in milliseconds"
+        TEXT created_at "ISO 8601 UTC timestamp"
+    }
+
+    %% -------------------------------------------------------------------------
+    %% GROUP 3: Administration & Activity Monitoring
+    %% -------------------------------------------------------------------------
+    activity_logs {
+        TEXT id PK "UUID primary key"
+        TEXT user_id FK "References users(id) ON DELETE SET NULL"
+        TEXT user_email "Denormalized email for immutable audit"
+        TEXT user_name "Denormalized display name"
+        TEXT user_role "Denormalized role"
+        TEXT conversation_id "Logical FK -> conversations.id"
+        TEXT message_id "Logical FK -> messages.id"
+        TEXT prompt_text "User prompt content"
+        TEXT response_text "AI completion content"
+        TEXT status "CHECK ('SUCCESS', 'FAILED')"
+        TEXT error_code "Machine-readable error code"
+        TEXT error_message "Diagnostic error description"
+        TEXT source "Interaction modality ('TEXT', 'VOICE')"
+        TEXT provider "LLM provider name"
+        TEXT model "Model name used"
+        INTEGER latency_ms "Roundtrip latency in ms"
+        INTEGER tokens_in "Total input tokens"
+        INTEGER tokens_out "Total output tokens"
+        TEXT request_id "Cloudflare / tracing request UUID"
+        TEXT created_at "ISO 8601 UTC timestamp"
+    }
+
+    %% -------------------------------------------------------------------------
+    %% GROUP 4: Invitations & Verification
+    %% -------------------------------------------------------------------------
+    role_invitations {
+        TEXT id PK "UUID primary key"
+        TEXT token_hash UK "SHA-256 digest of invite token"
+        TEXT email "Target teacher email address"
+        TEXT role "CHECK ('TEACHER')"
+        TEXT invited_by FK "References users(id) ON DELETE SET NULL"
+        TEXT expires_at "Expiration ISO 8601 timestamp"
+        TEXT used_at "Single-use claim timestamp (nullable)"
+        TEXT created_at "ISO 8601 UTC timestamp"
+    }
+
+    email_verification_tokens {
+        TEXT id PK "UUID primary key"
+        TEXT user_id FK "References users(id) ON DELETE CASCADE"
+        TEXT token_hash UK "SHA-256 digest of verification token"
+        TEXT expires_at "Expiration ISO 8601 timestamp"
+        TEXT consumed_at "Single-use consumption timestamp (nullable)"
+        TEXT created_at "ISO 8601 UTC timestamp"
+    }

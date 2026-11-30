@@ -1,0 +1,240 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, monospace;
+
+  --color-canvas: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #fbfbf9;
+  --color-line: #e6e5df;
+  --color-line-strong: #d6d5cd;
+  --color-ink: #14141a;
+  --color-ink-2: #3a3a45;
+  --color-muted: #6b6b78;
+  --color-subtle: #9494a1;
+  --color-brand: #4f46e5;
+  --color-brand-strong: #4338ca;
+  --color-brand-soft: #eef1ff;
+  --color-brand-ring: #c7cbff;
+  --color-student: #4f46e5;
+  --color-student-soft: #eef1ff;
+  --color-teacher: #0f766e;
+  --color-teacher-soft: #e9f7f4;
+  --color-admin: #b45309;
+  --color-admin-soft: #fdf4e7;
+  --color-ok: #15803d;
+  --color-ok-soft: #e9f7ef;
+  --color-warn: #b45309;
+  --color-warn-soft: #fdf4e7;
+  --color-danger: #c2261b;
+  --color-danger-soft: #fdeceb;
+  --color-recording: #e11d48;
+  --color-night: #14141a;
+  --color-night-2: #1d1d25;
+  --color-night-line: #2b2b36;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --shadow-xs: 0 1px 2px rgba(20, 20, 26, 0.05);
+  --shadow-sm: 0 2px 8px -4px rgba(20, 20, 26, 0.12);
+  --shadow-md: 0 18px 40px -24px rgba(20, 20, 26, 0.28);
+  --shadow-lg: 0 30px 70px -40px rgba(20, 20, 26, 0.4);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-brand-strong);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  textarea {
+    field-sizing: content;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d9d8d1;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c2c1b8;
+    background-clip: content-box;
+  }
+}
+
+@keyframes mh-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mh-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mh-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes mh-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@keyframes mh-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes mh-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: mh-fade-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-fade {
+  animation: mh-fade 0.18s ease-out both;
+}
+.animate-slide-in {
+  animation: mh-slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.skeleton {
+  background-image: linear-gradient(90deg, #eeece7 0px, #f6f5f1 60px, #eeece7 120px);
+  background-size: 400px 100%;
+  animation: mh-shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+
+.mic-ring::before,
+.mic-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-recording);
+  animation: mh-pulse-ring 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  z-index: 0;
+}
+.mic-ring::after {
+  animation-delay: 0.55s;
+}
+
+.thinking span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-subtle);
+  animation: mh-blink 1.2s infinite ease-in-out;
+}
+.thinking span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.thinking span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.grid-paper {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.mh-scroll-fade {
+  mask-image: linear-gradient(to bottom, transparent, black 12px, black calc(100% - 12px), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

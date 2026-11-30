@@ -1,0 +1,20 @@
+{
+  "name": "minutehire-ai",
+  "main": "dist-worker/index.js",
+  "compatibility_date": "2025-07-18",
+  "assets": {
+    "directory": "./dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "minutehire-ai",
+      "database_id": "a1b2c3d4-1111-4222-8333-444455556666",
+      "migrations_dir": "server/migrations"
+    }
+  ],
+  "observability": { "enabled": true },
+  "dev": { "port": 8787, "host": "127.0.0.1" }
+}

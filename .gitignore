@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-worker/
+dist-web/
+.wrangler/
+.dev.vars
+.secrets/
+.env
+.env.*
+!.env.example
+*.local
+coverage/
+.DS_Store
