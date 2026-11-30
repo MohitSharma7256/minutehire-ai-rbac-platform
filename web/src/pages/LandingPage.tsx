@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -188,6 +188,11 @@ function ProductPreview() {
 
 export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Pre-warm backend on landing page load so login feels instant.
+  useEffect(() => {
+    fetch('/api/v1/health', { method: 'GET', credentials: 'omit' }).catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen bg-canvas" id="top">

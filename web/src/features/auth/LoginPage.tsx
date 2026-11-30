@@ -54,6 +54,13 @@ export function LoginPage() {
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
+  // Pre-warm the backend as soon as the login page mounts.
+  // Render free-tier services sleep after inactivity; this silent ping
+  // wakes the server so it is ready by the time the user submits.
+  useEffect(() => {
+    fetch('/api/v1/health', { method: 'GET', credentials: 'omit' }).catch(() => {});
+  }, []);
+
   if (!isLoading && user) {
     return <Navigate to={resolveTarget(user.role, params.get('next'))} replace />;
   }

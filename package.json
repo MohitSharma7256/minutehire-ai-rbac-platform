@@ -5,6 +5,7 @@
   "type": "module",
   "description": "MinuteHire AI — role-based AI conversation platform (Admin, Teacher, Student)",
   "scripts": {
+    "start": "node render-server.mjs",
     "dev:api": "wrangler dev",
     "predev:web": "node scripts/copy-swagger-ui.mjs",
     "dev:web": "vite --config web/vite.config.ts",
@@ -20,6 +21,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.1",
+    "@hono/node-server": "^2.1.11",
     "@tanstack/react-query": "^5.62.7",
     "clsx": "^2.1.1",
     "hono": "^4.6.14",
