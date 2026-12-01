@@ -150,7 +150,7 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
     try {
       const result = await sendMutation.mutateAsync({ conversationId, content, source, clientMessageId });
       setPending(null);
-      if (speech.enabled) speech.speak(result.assistantMessage.content);
+      if (speech.enabled) speech.speak(result.assistantMessage.content, result.assistantMessage.id);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : new ApiError('NETWORK_ERROR', 0, 'We could not reach the assistant.');
       if (allowMissingRecovery && apiError.status === 404) {
@@ -296,8 +296,10 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
           loading={Boolean(activeId) && conversationQuery.isLoading}
           pending={pending ? { content: pending.content, failed: pending.failed } : null}
           thinking={sendMutation.isPending && !pending?.failed}
+          speakingId={speech.speakingId}
           onRetry={retryPending}
-          onReplay={(text) => speech.speak(text)}
+          onReplay={(text, id) => speech.speak(text, id)}
+          onStopSpeech={speech.stop}
           emptyState={
             <div className="mx-auto flex w-full max-w-[760px] flex-col items-center px-4 py-10 text-center sm:py-14">
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-[13px] border border-line bg-surface-2 text-ink-2">
@@ -358,6 +360,9 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
           disabled={createMutation.isPending}
           placeholder={copy.placeholder}
           autoFocus={Boolean(activeId)}
+          ttsSpeaking={speech.speaking}
+          onStopTts={speech.stop}
+          onBeforeVoiceStart={speech.stop}
         />
       </ChatShell>
 

@@ -26,7 +26,8 @@ export function useCreateConversation() {
   return useMutation({
     mutationFn: async (title?: string) =>
       (await api<Conversation>('/conversations', { method: 'POST', body: title ? { title } : {} })).data,
-    onSuccess: () => {
+    onSuccess: (created) => {
+      queryClient.setQueryData(['conversation', created.id], { conversation: created, messages: [] as Message[] });
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
   });
@@ -52,8 +53,25 @@ export function useSendMessage() {
       );
       return response.data;
     },
-    onSuccess: (_data, payload) => {
-      queryClient.invalidateQueries({ queryKey: ['conversation', payload.conversationId] });
+    onSuccess: (data, payload) => {
+      queryClient.setQueryData<{ conversation: Conversation; messages: Message[] }>(
+        ['conversation', payload.conversationId],
+        (existing) => {
+          if (!existing) return existing;
+          const seen = new Set(existing.messages.map((message) => message.id));
+          const nextMessages = [...existing.messages];
+          if (!seen.has(data.userMessage.id)) nextMessages.push(data.userMessage);
+          if (!seen.has(data.assistantMessage.id)) nextMessages.push(data.assistantMessage);
+          return {
+            conversation: {
+              ...existing.conversation,
+              messageCount: nextMessages.length,
+              updatedAt: data.assistantMessage.createdAt,
+            },
+            messages: nextMessages,
+          };
+        },
+      );
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
   });

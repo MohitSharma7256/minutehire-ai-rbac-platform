@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, CircleAlert, Mic, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowDown, CircleAlert, Mic, RotateCcw, Square } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { clockTime } from '../../lib/format';
 import type { Message } from '../../types';
@@ -16,17 +16,37 @@ interface Props {
   loading: boolean;
   pending: PendingMessage | null;
   thinking: boolean;
+  speakingId?: string | null;
   onRetry: () => void;
-  onReplay: (text: string) => void;
+  onReplay: (text: string, id: string) => void;
+  onStopSpeech: () => void;
   emptyState?: React.ReactNode;
 }
 
-export function MessageList({ messages, loading, pending, thinking, onRetry, onReplay, emptyState }: Props) {
+export function MessageList({
+  messages,
+  loading,
+  pending,
+  thinking,
+  speakingId,
+  onRetry,
+  onReplay,
+  onStopSpeech,
+  emptyState,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [atBottom, setAtBottom] = useState(true);
 
-  const total = messages.length + (pending ? 1 : 0);
+  const lastMessage = messages[messages.length - 1];
+  const secondLastMessage = messages[messages.length - 2];
+  const pendingAlreadyPersisted =
+    Boolean(pending && !pending.failed) &&
+    ((lastMessage?.role === 'USER' && lastMessage.content === pending?.content) ||
+      (secondLastMessage?.role === 'USER' && secondLastMessage.content === pending?.content));
+  const visiblePending = pending && !pendingAlreadyPersisted ? pending : null;
+
+  const total = messages.length + (visiblePending ? 1 : 0);
 
   useEffect(() => {
     if (!atBottom) return;
@@ -55,7 +75,7 @@ export function MessageList({ messages, loading, pending, thinking, onRetry, onR
     );
   }
 
-  if (messages.length === 0 && !pending) {
+  if (messages.length === 0 && !visiblePending) {
     return <div className="flex-1 overflow-y-auto">{emptyState}</div>;
   }
 
@@ -71,20 +91,26 @@ export function MessageList({ messages, loading, pending, thinking, onRetry, onR
       >
         <div className="mx-auto w-full max-w-[760px] space-y-5">
           {messages.map((message) => (
-            <Bubble key={message.id} message={message} onReplay={onReplay} />
+            <Bubble
+              key={message.id}
+              message={message}
+              isSpeaking={Boolean(speakingId && speakingId === message.id)}
+              onReplay={onReplay}
+              onStopSpeech={onStopSpeech}
+            />
           ))}
 
-          {pending ? (
+          {visiblePending ? (
             <div className="flex flex-col items-end gap-1.5 animate-fade-up">
               <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[16px] rounded-br-[5px] bg-brand px-4 py-3 text-[14.5px] leading-relaxed text-white sm:max-w-[75%]">
-                {pending.content}
+                {visiblePending.content}
               </div>
-              {pending.failed ? (
+              {visiblePending.failed ? (
                 <div className="w-full max-w-[85%] sm:max-w-[75%]">
                   <ErrorNote
-                    message={pending.failed.message}
-                    code={pending.failed.code}
-                    requestId={pending.failed.requestId}
+                    message={visiblePending.failed.message}
+                    code={visiblePending.failed.code}
+                    requestId={visiblePending.failed.requestId}
                     onRetry={onRetry}
                     retryLabel="Retry"
                   />
@@ -130,7 +156,17 @@ export function MessageList({ messages, loading, pending, thinking, onRetry, onR
   );
 }
 
-function Bubble({ message, onReplay }: { message: Message; onReplay: (text: string) => void }) {
+function Bubble({
+  message,
+  isSpeaking,
+  onReplay,
+  onStopSpeech,
+}: {
+  message: Message;
+  isSpeaking: boolean;
+  onReplay: (text: string, id: string) => void;
+  onStopSpeech: () => void;
+}) {
   const isUser = message.role === 'USER';
 
   if (isUser) {
@@ -154,26 +190,45 @@ function Bubble({ message, onReplay }: { message: Message; onReplay: (text: stri
 
   return (
     <div className="flex gap-2.5 animate-fade-up">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-night text-[10px] font-semibold text-white">
+      <div
+        className={cn(
+          'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-night text-[10px] font-semibold text-white transition-shadow',
+          isSpeaking ? 'ring-2 ring-recording/50' : '',
+        )}
+      >
         AI
       </div>
       <div className="min-w-0 max-w-[88%] sm:max-w-[78%]">
         <div className="whitespace-pre-wrap break-words rounded-[16px] rounded-tl-[5px] border border-line bg-surface-2 px-4 py-3 text-[14.5px] leading-[1.62] text-ink">
           {message.content}
         </div>
-        <div className="mt-1 flex items-center gap-2 pl-1 text-[10.5px] text-subtle">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-1 text-[10.5px] text-subtle">
           <span>{clockTime(message.createdAt)}</span>
           {message.latencyMs ? <span>· {message.latencyMs} ms</span> : null}
           {message.model ? <span className="hidden truncate sm:inline">· {message.model}</span> : null}
-          <button
-            type="button"
-            onClick={() => onReplay(message.content)}
-            className="ml-1 inline-flex items-center gap-1 rounded-[5px] px-1 py-0.5 transition-colors hover:bg-black/5 hover:text-ink"
-            aria-label="Read this reply aloud"
-          >
-            <Volume2 className="h-3 w-3" />
-            Replay
-          </button>
+          {isSpeaking ? (
+            <button
+              type="button"
+              onClick={onStopSpeech}
+              className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-recording/30 bg-recording/10 px-2 py-0.5 text-[11px] font-medium text-recording transition-colors hover:bg-recording/15"
+              aria-label="Stop speaking this reply"
+            >
+              <Mic className="h-3 w-3 animate-pulse" aria-hidden />
+              <span>Speaking</span>
+              <Square className="h-2.5 w-2.5 fill-current" aria-hidden />
+              <span>Stop</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onReplay(message.content, message.id)}
+              className="ml-1 inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted transition-colors hover:border-line-strong hover:text-ink"
+              aria-label="Read this reply aloud"
+            >
+              <Mic className="h-3 w-3 text-brand-strong" aria-hidden />
+              <span>Listen</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

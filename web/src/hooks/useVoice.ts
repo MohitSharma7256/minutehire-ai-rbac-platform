@@ -179,24 +179,38 @@ export function useSpeech() {
     }
   });
   const [speaking, setSpeaking] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   const stop = useCallback(() => {
     if (!supported) return;
     window.speechSynthesis.cancel();
     setSpeaking(false);
+    setSpeakingId(null);
   }, [supported]);
 
   const speak = useCallback(
-    (text: string) => {
+    (text: string, id?: string) => {
       if (!supported || !enabled || !text.trim()) return;
       window.speechSynthesis.cancel();
+      const targetId = id ?? null;
       const utterance = new SpeechSynthesisUtterance(text.slice(0, 4000));
       utterance.rate = 1;
       utterance.pitch = 1;
-      utterance.onstart = () => setSpeaking(true);
-      utterance.onend = () => setSpeaking(false);
-      utterance.onerror = () => setSpeaking(false);
+      utterance.onstart = () => {
+        setSpeaking(true);
+        setSpeakingId(targetId);
+      };
+      utterance.onend = () => {
+        setSpeaking(false);
+        setSpeakingId(null);
+      };
+      utterance.onerror = () => {
+        setSpeaking(false);
+        setSpeakingId(null);
+      };
+      setSpeaking(true);
+      setSpeakingId(targetId);
       window.speechSynthesis.speak(utterance);
     },
     [enabled, supported],
@@ -212,15 +226,19 @@ export function useSpeech() {
     if (!value && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setSpeaking(false);
+      setSpeakingId(null);
     }
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const handler = () => setSpeaking(false);
+    const handler = () => {
+      setSpeaking(false);
+      setSpeakingId(null);
+    };
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
   }, []);
 
-  return { supported, enabled, setEnabled, speaking, speak, stop };
+  return { supported, enabled, setEnabled, speaking, speakingId, speak, stop };
 }

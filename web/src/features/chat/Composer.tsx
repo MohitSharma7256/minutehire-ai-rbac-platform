@@ -10,11 +10,23 @@ interface Props {
   disabled?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
+  ttsSpeaking?: boolean;
+  onStopTts?: () => void;
+  onBeforeVoiceStart?: () => void;
 }
 
 const MAX_CHARS = 2000;
 
-export function Composer({ onSend, sending, disabled, placeholder = 'Ask anything, or press the mic…', autoFocus }: Props) {
+export function Composer({
+  onSend,
+  sending,
+  disabled,
+  placeholder = 'Ask anything, or press the mic…',
+  autoFocus,
+  ttsSpeaking,
+  onStopTts,
+  onBeforeVoiceStart,
+}: Props) {
   const [text, setText] = useState('');
   const [source, setSource] = useState<InputSource>('TEXT');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -58,6 +70,21 @@ export function Composer({ onSend, sending, disabled, placeholder = 'Ask anythin
           </div>
         ) : null}
 
+        {ttsSpeaking && onStopTts ? (
+          <div className="mb-2 flex items-center gap-2 rounded-[8px] border border-brand/20 bg-brand-soft px-3 py-1.5">
+            <Mic className="h-3.5 w-3.5 animate-pulse text-brand-strong" aria-hidden />
+            <p className="flex-1 text-[12px] font-medium text-brand-strong">Reading response aloud…</p>
+            <button
+              type="button"
+              onClick={onStopTts}
+              className="inline-flex items-center gap-1 rounded-[6px] border border-recording/30 bg-surface px-2 py-0.5 text-[11.5px] font-medium text-recording transition-colors hover:bg-recording/10"
+            >
+              <Square className="h-2.5 w-2.5 fill-current" aria-hidden />
+              Stop
+            </button>
+          </div>
+        ) : null}
+
         {voice.status === 'listening' ? (
           <div className="mb-2 flex items-center gap-2 rounded-[8px] border border-recording/20 bg-recording/5 px-3 py-2">
             <span className="relative flex h-2 w-2">
@@ -97,7 +124,14 @@ export function Composer({ onSend, sending, disabled, placeholder = 'Ask anythin
         >
           <button
             type="button"
-            onClick={() => (listening || voice.status === 'requesting' ? voice.stop() : voice.start())}
+            onClick={() => {
+              if (listening || voice.status === 'requesting') {
+                voice.stop();
+              } else {
+                onBeforeVoiceStart?.();
+                voice.start();
+              }
+            }}
             disabled={disabled || sending}
             aria-label={listening ? 'Stop listening' : 'Speak your message'}
             title={voice.supported ? (listening ? 'Stop listening' : 'Speak your message') : 'Speech recognition is not supported in this browser'}
