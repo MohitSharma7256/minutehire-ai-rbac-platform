@@ -25,6 +25,14 @@ systemRoutes.get('/health', async (c) => {
 });
 
 systemRoutes.get('/openapi.json', (c) => {
-  const document = buildOpenApiDocument(new URL(c.req.url).origin);
-  return c.json(document, 200, { 'Cache-Control': 'public, max-age=300' });
+  const url = new URL(c.req.url);
+  const protoHeader = c.req.header('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  const hostHeader = (c.req.header('x-forwarded-host') ?? c.req.header('host'))?.split(',')[0]?.trim();
+  const protocol = protoHeader === 'http' || protoHeader === 'https' ? `${protoHeader}:` : url.protocol;
+  const origin = hostHeader ? `${protocol}//${hostHeader}` : url.origin;
+  const document = buildOpenApiDocument(origin);
+  return c.json(document, 200, {
+    'Cache-Control': 'no-store',
+    Vary: 'Host, X-Forwarded-Host, X-Forwarded-Proto',
+  });
 });

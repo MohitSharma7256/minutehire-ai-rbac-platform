@@ -83,6 +83,7 @@ conversationRoutes.post('/:id/messages', async (c) => {
     {
       userMessage: conversationService.toMessageDto(result.userMessage),
       assistantMessage: conversationService.toMessageDto(result.assistantMessage),
+      conversation: result.conversation,
     },
     { ...result.meta },
   );

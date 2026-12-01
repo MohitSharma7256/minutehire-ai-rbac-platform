@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
-const CANVAS_W = 1760;
+const CANVAS_W = 1860;
 const CANVAS_H = 1120;
 const HEADER_H = 38;
 const ROW_H = 20;
@@ -24,9 +24,9 @@ const TABLES = [
     headerColor: '#1e293b',
     headerBg: '#e2e8f0',
     borderColor: '#cbd5e1',
-    x: 50,
+    x: 40,
     y: 110,
-    w: 480,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'name', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Full Name' },
@@ -49,9 +49,9 @@ const TABLES = [
     headerColor: '#0f766e',
     headerBg: '#ccfbf1',
     borderColor: '#99f6e4',
-    x: 50,
+    x: 40,
     y: 440,
-    w: 480,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'user_id', type: 'TEXT', badge: 'FK', nullability: 'NOT NULL', note: 'FK -> users(id) ON DELETE CASCADE' },
@@ -68,14 +68,15 @@ const TABLES = [
     headerColor: '#0f766e',
     headerBg: '#ccfbf1',
     borderColor: '#99f6e4',
-    x: 50,
+    x: 40,
     y: 660,
-    w: 480,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'token_hash', type: 'TEXT', badge: 'UQ', nullability: 'NOT NULL', note: 'SHA-256 digest of invite token' },
       { name: 'email', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Target invitee email' },
       { name: 'role', type: 'TEXT', badge: 'CK', nullability: 'NOT NULL', note: "CHECK (role IN ('TEACHER'))" },
+      { name: 'subject', type: 'TEXT', badge: '', nullability: 'NULL', note: 'Optional teacher specialization' },
       { name: 'invited_by', type: 'TEXT', badge: 'FK', nullability: 'NULL', note: 'FK -> users(id) ON DELETE SET NULL' },
       { name: 'expires_at', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Expiration timestamp' },
       { name: 'used_at', type: 'TEXT', badge: '', nullability: 'NULL', note: 'Atomic claim timestamp' },
@@ -91,14 +92,14 @@ const TABLES = [
     headerColor: '#1d4ed8',
     headerBg: '#dbeafe',
     borderColor: '#bfdbfe',
-    x: 590,
+    x: 650,
     y: 110,
-    w: 520,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'user_id', type: 'TEXT', badge: 'FK', nullability: 'NOT NULL', note: 'FK -> users(id) ON DELETE CASCADE' },
       { name: 'title', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: "Default 'New conversation'" },
-      { name: 'role_context', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Role prompt context (TEACHER/STUDENT)' },
+      { name: 'role_context', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Role prompt context (ADMIN/TEACHER/STUDENT)' },
       { name: 'created_at', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'ISO 8601 UTC' },
       { name: 'updated_at', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'ISO 8601 UTC' },
     ],
@@ -110,9 +111,9 @@ const TABLES = [
     headerColor: '#1d4ed8',
     headerBg: '#dbeafe',
     borderColor: '#bfdbfe',
-    x: 590,
+    x: 650,
     y: 330,
-    w: 520,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'conversation_id', type: 'TEXT', badge: 'FK', nullability: 'NOT NULL', note: 'FK -> conversations(id) ON DELETE CASCADE' },
@@ -135,9 +136,9 @@ const TABLES = [
     headerColor: '#1e293b',
     headerBg: '#e2e8f0',
     borderColor: '#cbd5e1',
-    x: 590,
+    x: 650,
     y: 660,
-    w: 520,
+    w: 540,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'event', type: 'TEXT', badge: '', nullability: 'NOT NULL', note: 'Event code (e.g. STUDENT_REGISTERED)' },
@@ -159,9 +160,9 @@ const TABLES = [
     headerColor: '#b45309',
     headerBg: '#fef3c7',
     borderColor: '#fde68a',
-    x: 1180,
+    x: 1270,
     y: 110,
-    w: 530,
+    w: 550,
     columns: [
       { name: 'id', type: 'TEXT', badge: 'PK', nullability: 'NOT NULL', note: 'UUID Primary Key' },
       { name: 'user_id', type: 'TEXT', badge: 'FK', nullability: 'NULL', note: 'FK -> users(id) ON DELETE SET NULL' },
@@ -222,16 +223,16 @@ function renderTable(t) {
     if (col.badge && BADGE_CONFIG[col.badge]) {
       const cfg = BADGE_CONFIG[col.badge];
       const badgeW = col.badge.length > 2 ? 26 : 22;
-      parts.push(`    <rect x="${t.x + 230}" y="${rowY + 4}" width="${badgeW}" height="13" rx="3" fill="${cfg.fill}" />`);
-      parts.push(`    <text x="${t.x + 230 + badgeW / 2}" y="${rowY + 13.5}" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="8" font-weight="700" fill="${cfg.text}">${cfg.label}</text>`);
+      parts.push(`    <rect x="${t.x + 152}" y="${rowY + 4}" width="${badgeW}" height="13" rx="3" fill="${cfg.fill}" />`);
+      parts.push(`    <text x="${t.x + 152 + badgeW / 2}" y="${rowY + 13.5}" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="8" font-weight="700" fill="${cfg.text}">${cfg.label}</text>`);
     }
 
     // Nullability
     const nullColor = col.nullability === 'NOT NULL' ? '#475569' : '#94a3b8';
-    parts.push(`    <text x="${t.x + 265}" y="${textY}" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" fill="${nullColor}">${col.nullability === 'NOT NULL' ? 'REQ' : 'OPT'}</text>`);
+    parts.push(`    <text x="${t.x + 186}" y="${textY}" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" fill="${nullColor}">${col.nullability === 'NOT NULL' ? 'REQ' : 'OPT'}</text>`);
 
     // Type
-    parts.push(`    <text x="${t.x + 300}" y="${textY}" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" font-weight="600" fill="#0284c7">${esc(col.type)}</text>`);
+    parts.push(`    <text x="${t.x + 216}" y="${textY}" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" font-weight="600" fill="#0284c7">${esc(col.type)}</text>`);
 
     // Note / Comment
     parts.push(`    <text x="${t.x + t.w - 12}" y="${textY}" text-anchor="end" font-family="'Inter', system-ui, sans-serif" font-size="9" fill="#94a3b8">${esc(col.note)}</text>`);
@@ -281,42 +282,35 @@ function buildSvg() {
   const usersConvY2 = 178;
 
   // 2. conversations -> messages (Physical FK, CASCADE)
-  // conv bottom at x=850 (y=268)
-  // msg top at x=850 (y=330)
-  const convMsgX = 750;
-  const convMsgY1 = 268;
+  const convMsgX = 830;
+  const convMsgY1 = 278;
   const convMsgY2 = 330;
 
   // 3. users -> email_verification_tokens (Physical FK, CASCADE)
-  const userVerifX = 220;
-  const userVerifY1 = 405;
+  const userVerifX = 240;
+  const userVerifY1 = 398;
   const userVerifY2 = 440;
 
   // 4. users -> role_invitations (Physical FK, SET NULL)
-  // users right side loop down to role_invitations
-  const userInviteX1 = 530;
+  const userInviteX1 = 580;
   const userInviteY1 = 175;
-  const userInviteY2 = 755; // row 'invited_by'
+  const userInviteY2 = 808;
 
   // 5. users -> activity_logs (Physical FK, SET NULL)
-  // users right side over to activity_logs row 'user_id'
   const userLogY1 = 195;
   const userLogY2 = 178; // activity_logs row user_id
 
   // 6. conversations -> activity_logs (Logical FK)
-  // conv right side (x=1110) to activity_logs row conversation_id (y=110+38+5*20+10 = 258)
   const convLogY1 = 200;
   const convLogY2 = 258;
 
   // 7. messages -> activity_logs (Logical FK)
-  // msg right side (x=1110) to activity_logs row message_id (y=110+38+6*20+10 = 278)
   const msgLogY1 = 410;
   const msgLogY2 = 278;
 
   // 8. users -> auth_events (Logical FK)
-  // users to auth_events row user_id
   const userAuthY1 = 220;
-  const userAuthY2 = 760;
+  const userAuthY2 = 788;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}" viewBox="0 0 ${CANVAS_W} ${CANVAS_H}" font-family="'Inter', system-ui, -apple-system, sans-serif">
@@ -335,7 +329,7 @@ function buildSvg() {
 
   <!-- Grid Pattern -->
   <g opacity="0.35">
-    ${Array.from({ length: 44 }, (_, i) => `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="${CANVAS_H}" stroke="#e2e8f0" stroke-width="0.8" />`).join('\n')}
+    ${Array.from({ length: 47 }, (_, i) => `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="${CANVAS_H}" stroke="#e2e8f0" stroke-width="0.8" />`).join('\n')}
     ${Array.from({ length: 28 }, (_, i) => `<line x1="0" y1="${i * 40}" x2="${CANVAS_W}" y2="${i * 40}" stroke="#e2e8f0" stroke-width="0.8" />`).join('\n')}
   </g>
 
@@ -368,8 +362,8 @@ function buildSvg() {
     <path d="M${usersT.x + usersT.w} ${usersConvY1} H${convT.x - 20} V${usersConvY2} H${convT.x}" fill="none" stroke="#0284c7" stroke-width="2" />
     ${renderOneAndOnlyOne(usersT.x + usersT.w, usersConvY1, 'left')}
     ${renderCrowsFoot(convT.x, usersConvY2, 'right')}
-    <rect x="${usersT.x + usersT.w + 10}" y="${usersConvY1 - 12}" width="38" height="15" rx="3" fill="#e0f2fe" stroke="#38bdf8" />
-    <text x="${usersT.x + usersT.w + 29}" y="${usersConvY1 - 1}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369a1">CASCADE</text>
+    <rect x="${usersT.x + usersT.w + 14}" y="${usersConvY1 - 16}" width="44" height="15" rx="3" fill="#e0f2fe" stroke="#38bdf8" />
+    <text x="${usersT.x + usersT.w + 36}" y="${usersConvY1 - 5}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369a1">CASCADE</text>
   </g>
 
   <!-- 2. conversations (1) -> (0..N) messages [CASCADE] -->
@@ -398,48 +392,48 @@ function buildSvg() {
 
   <!-- 4. users (0..1) -> (0..N) role_invitations [SET NULL] -->
   <g id="rel_users_invitations">
-    <path d="M${usersT.x + 350} ${userVerifY1} V${inviteT.y - 12} M${usersT.x + 350} ${inviteT.y - 12} V${inviteT.y}" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="none" />
-    ${renderZeroOrOne(usersT.x + 350, userVerifY1, 'down')}
-    <path d="M${usersT.x + 350} ${inviteT.y} L${usersT.x + 342} ${inviteT.y - 14} M${usersT.x + 350} ${inviteT.y} L${usersT.x + 358} ${inviteT.y - 14} M${usersT.x + 350} ${inviteT.y} L${usersT.x + 350} ${inviteT.y - 14}" stroke="#0284c7" stroke-width="1.8" fill="none" />
-    <circle cx="${usersT.x + 350}" cy="${inviteT.y - 19}" r="3.5" fill="#ffffff" stroke="#0284c7" stroke-width="1.6" />
-    <rect x="${usersT.x + 362}" y="638" width="82" height="15" rx="3" fill="#fef3c7" stroke="#f59e0b" />
-    <text x="${usersT.x + 403}" y="649" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">SET NULL (FK)</text>
+    <path d="M${usersT.x + 390} ${userVerifY1} V${inviteT.y}" fill="none" stroke="#0284c7" stroke-width="1.8" />
+    ${renderZeroOrOne(usersT.x + 390, userVerifY1, 'down')}
+    <path d="M${usersT.x + 390} ${inviteT.y} L${usersT.x + 382} ${inviteT.y - 14} M${usersT.x + 390} ${inviteT.y} L${usersT.x + 398} ${inviteT.y - 14} M${usersT.x + 390} ${inviteT.y} L${usersT.x + 390} ${inviteT.y - 14}" stroke="#0284c7" stroke-width="1.8" fill="none" />
+    <circle cx="${usersT.x + 390}" cy="${inviteT.y - 19}" r="3.5" fill="#ffffff" stroke="#0284c7" stroke-width="1.6" />
+    <rect x="${usersT.x + 402}" y="638" width="82" height="15" rx="3" fill="#fef3c7" stroke="#f59e0b" />
+    <text x="${usersT.x + 443}" y="649" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">SET NULL (FK)</text>
   </g>
 
   <!-- 5. users (0..1) -> (0..N) activity_logs [SET NULL] -->
   <g id="rel_users_logs">
-    <path d="M${usersT.x + usersT.w} ${userLogY1} H1145 V${userLogY2} H${logsT.x}" fill="none" stroke="#0284c7" stroke-width="1.8" />
+    <path d="M${usersT.x + usersT.w} ${userLogY1} H1212 V${userLogY2} H${logsT.x}" fill="none" stroke="#0284c7" stroke-width="1.8" />
     ${renderZeroOrOne(usersT.x + usersT.w, userLogY1, 'left')}
     ${renderCrowsFoot(logsT.x, userLogY2, 'right')}
-    <rect x="1115" y="${userLogY2 - 18}" width="60" height="14" rx="3" fill="#fef3c7" stroke="#f59e0b" />
-    <text x="1145" y="${userLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#b45309">SET NULL</text>
+    <rect x="1200" y="${userLogY2 - 18}" width="58" height="14" rx="3" fill="#fef3c7" stroke="#f59e0b" />
+    <text x="1229" y="${userLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#b45309">SET NULL</text>
   </g>
 
   <!-- 6. conversations (0..1) -> (0..N) activity_logs [LOGICAL FK] -->
   <g id="rel_conv_logs">
-    <path d="M${convT.x + convT.w} ${convLogY1} H1155 V${convLogY2} H${logsT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+    <path d="M${convT.x + convT.w} ${convLogY1} H1220 V${convLogY2} H${logsT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
     ${renderZeroOrOne(convT.x + convT.w, convLogY1, 'left')}
     ${renderCrowsFoot(logsT.x, convLogY2, 'right')}
-    <rect x="1115" y="${convLogY2 - 18}" width="60" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
-    <text x="1145" y="${convLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">LOGICAL</text>
+    <rect x="1200" y="${convLogY2 - 18}" width="58" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
+    <text x="1229" y="${convLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">LOGICAL</text>
   </g>
 
   <!-- 7. messages (0..1) -> (0..1) activity_logs [LOGICAL FK] -->
   <g id="rel_msg_logs">
-    <path d="M${msgT.x + msgT.w} ${msgLogY1} H1165 V${msgLogY2} H${logsT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+    <path d="M${msgT.x + msgT.w} ${msgLogY1} H1230 V${msgLogY2} H${logsT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
     ${renderZeroOrOne(msgT.x + msgT.w, msgLogY1, 'left')}
     ${renderCrowsFoot(logsT.x, msgLogY2, 'right')}
-    <rect x="1115" y="${msgLogY2 - 18}" width="60" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
-    <text x="1145" y="${msgLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">LOGICAL</text>
+    <rect x="1200" y="${msgLogY2 - 18}" width="58" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
+    <text x="1229" y="${msgLogY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">LOGICAL</text>
   </g>
 
   <!-- 8. users (0..1) -> (0..N) auth_events [LOGICAL AUDIT] -->
   <g id="rel_users_auth">
-    <path d="M${usersT.x + 470} ${userVerifY1} V${userAuthY2} H${authT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
-    ${renderZeroOrOne(usersT.x + 470, userVerifY1, 'down')}
+    <path d="M${usersT.x + 490} ${userVerifY1} V${userAuthY2} H${authT.x}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+    ${renderZeroOrOne(usersT.x + 490, userVerifY1, 'down')}
     ${renderCrowsFoot(authT.x, userAuthY2, 'right')}
-    <rect x="${authT.x - 52}" y="${userAuthY2 - 18}" width="48" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
-    <text x="${authT.x - 28}" y="${userAuthY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">AUDIT</text>
+    <rect x="${authT.x - 56}" y="${userAuthY2 - 18}" width="48" height="14" rx="3" fill="#fffbeb" stroke="#f59e0b" />
+    <text x="${authT.x - 32}" y="${userAuthY2 - 7}" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">AUDIT</text>
   </g>
 
   <!-- ==================== TABLES ==================== -->
@@ -488,8 +482,8 @@ function buildSvg() {
     <g transform="translate(24, 110)">
       <text x="0" y="12" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Zero Secret Exposure:</tspan> Sensitive fields (passwords/tokens) store salted cryptographic SHA-256 digests or scrypt hashes only; plaintext secrets are never stored.</text>
       <text x="0" y="27" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Telemetry Preservation:</tspan> activity_logs retains user_email, prompt, and response even when user or conversation is removed, ensuring audit compliance.</text>
-      <text x="940" y="12" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Concurrency Safety:</tspan> Single-use tokens (invitations &amp; verification) use atomic conditional updates ('used_at IS NULL').</text>
-      <text x="940" y="27" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Deduplication:</tspan> Client message retry idempotency guaranteed by partial unique index 'idx_messages_client_dedupe'.</text>
+      <text x="920" y="12" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Concurrency Safety:</tspan> Single-use tokens (invitations &amp; verification) use atomic conditional updates ('used_at IS NULL').</text>
+      <text x="920" y="27" font-size="10" fill="#64748b">• <tspan font-weight="700" fill="#0f172a">Deduplication:</tspan> Client message retry idempotency guaranteed by partial unique index 'idx_messages_client_dedupe'.</text>
     </g>
   </g>
 </svg>`;

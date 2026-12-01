@@ -61,6 +61,10 @@ export function SwaggerPage() {
           defaultModelsExpandDepth: 1,
           displayRequestDuration: true,
           filter: true,
+          requestInterceptor: (req: { credentials?: string }) => {
+            req.credentials = 'include';
+            return req;
+          },
         });
         if (!cancelled) setStatus('ready');
       } catch {

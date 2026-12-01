@@ -1,8 +1,12 @@
 erDiagram
     USERS ||--o{ CONVERSATIONS : "owns"
-    USERS ||--o{ ACTIVITY_LOGS : "generates"
     CONVERSATIONS ||--o{ MESSAGES : "contains"
-    CONVERSATIONS ||--o{ ACTIVITY_LOGS : "records (logical)"
+    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : "verifies"
+    USERS |o--o{ ROLE_INVITATIONS : "invites"
+    USERS |o--o{ ACTIVITY_LOGS : "generates"
+    CONVERSATIONS |o--o{ ACTIVITY_LOGS : "records (logical)"
+    MESSAGES |o--o{ ACTIVITY_LOGS : "triggers (logical)"
+    USERS |o--o{ AUTH_EVENTS : "audits (logical)"
 
     USERS {
         TEXT id PK
@@ -13,9 +17,31 @@ erDiagram
         INTEGER is_active
         TEXT subject
         TEXT grade_level
+        TEXT email_verified_at
         TEXT last_login_at
         TEXT created_at
         TEXT updated_at
+    }
+
+    EMAIL_VERIFICATION_TOKENS {
+        TEXT id PK
+        TEXT user_id FK
+        TEXT token_hash UK
+        TEXT expires_at
+        TEXT consumed_at
+        TEXT created_at
+    }
+
+    ROLE_INVITATIONS {
+        TEXT id PK
+        TEXT token_hash UK
+        TEXT email
+        TEXT role
+        TEXT subject
+        TEXT invited_by FK
+        TEXT expires_at
+        TEXT used_at
+        TEXT created_at
     }
 
     CONVERSATIONS {
@@ -33,12 +59,24 @@ erDiagram
         TEXT role
         TEXT content
         TEXT source
-        TEXT client_message_id
+        TEXT client_message_id UK
         TEXT provider
         TEXT model
         INTEGER tokens_in
         INTEGER tokens_out
         INTEGER latency_ms
+        TEXT created_at
+    }
+
+    AUTH_EVENTS {
+        TEXT id PK
+        TEXT event
+        TEXT outcome
+        TEXT email
+        TEXT user_id
+        TEXT role
+        TEXT reason
+        TEXT ip
         TEXT created_at
     }
 

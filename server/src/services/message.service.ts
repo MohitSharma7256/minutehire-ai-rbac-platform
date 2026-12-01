@@ -16,6 +16,11 @@ export interface SendMessageInput {
 export interface SendMessageResult {
   userMessage: MessageRow;
   assistantMessage: MessageRow;
+  conversation: {
+    id: string;
+    title: string;
+    updatedAt: string;
+  };
   meta: {
     provider: string;
     model: string;
@@ -61,6 +66,11 @@ export async function sendMessage(
         return {
           userMessage: existing,
           assistantMessage: reply,
+          conversation: {
+            id: conversationId,
+            title: conversation.title,
+            updatedAt: conversation.updated_at,
+          },
           meta: {
             provider: reply.provider ?? 'unknown',
             model: reply.model ?? 'unknown',
@@ -93,6 +103,10 @@ export async function sendMessage(
     });
   }
 
+  const nextTitle = deriveTitle(input.content, conversation.title);
+  // Persist title and activity timestamp immediately so a provider error never leaves an untitled orphan.
+  await conversationsRepo.touch(env.DB, conversationId, now, nextTitle);
+
   const history = await messagesRepo.listByConversation(env.DB, conversationId, LIMITS.messageHistory);
   const promptMessages: PromptMessage[] = trimHistory(
     history.map((message) => ({ role: message.role === 'USER' ? 'user' : 'assistant', content: message.content })),
@@ -121,7 +135,7 @@ export async function sendMessage(
       createdAt: assistantCreatedAt,
     });
 
-    await conversationsRepo.touch(env.DB, conversationId, assistantCreatedAt, deriveTitle(input.content, conversation.title));
+    await conversationsRepo.touch(env.DB, conversationId, assistantCreatedAt, nextTitle);
 
     const log: logsRepo.NewLog = {
       id: crypto.randomUUID(),
@@ -155,6 +169,11 @@ export async function sendMessage(
     return {
       userMessage,
       assistantMessage,
+      conversation: {
+        id: conversationId,
+        title: nextTitle ?? conversation.title,
+        updatedAt: assistantCreatedAt,
+      },
       meta: {
         provider: completion.provider,
         model: completion.model,

@@ -97,6 +97,7 @@ The 7 database entities are organized into four cohesive functional domains:
 | `token_hash` | `TEXT` | `NOT NULL` | `UNIQUE` | *None* | SHA-256 digest of the single-use invite token. Plaintext only in email. |
 | `email` | `TEXT` | `NOT NULL` | *None* | *None* | Target recipient email address. |
 | `role` | `TEXT` | `NOT NULL` | `CHECK` | *None* | Target role, restricted to `'TEACHER'`. |
+| `subject` | `TEXT` | `NULL` | *None* | *NULL* | Optional teacher subject specialization pre-assigned by admin. |
 | `invited_by` | `TEXT` | `NULL` | `FOREIGN KEY` | *NULL* | References `users(id)` of the issuing administrator. |
 | `expires_at` | `TEXT` | `NOT NULL` | *None* | *None* | ISO 8601 UTC expiration timestamp (typically 72h). |
 | `used_at` | `TEXT` | `NULL` | *None* | *NULL* | ISO 8601 UTC timestamp when claimed (NULL while open). |

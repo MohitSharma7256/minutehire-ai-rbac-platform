@@ -40,11 +40,21 @@ export interface SendMessagePayload {
   clientMessageId: string;
 }
 
+export interface SendMessageResponse {
+  userMessage: Message;
+  assistantMessage: Message;
+  conversation?: {
+    id: string;
+    title: string;
+    updatedAt: string;
+  };
+}
+
 export function useSendMessage() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: SendMessagePayload) => {
-      const response = await api<{ userMessage: Message; assistantMessage: Message }>(
+      const response = await api<SendMessageResponse>(
         `/conversations/${payload.conversationId}/messages`,
         {
           method: 'POST',
@@ -65,14 +75,36 @@ export function useSendMessage() {
           return {
             conversation: {
               ...existing.conversation,
+              title: data.conversation?.title ?? existing.conversation.title,
               messageCount: nextMessages.length,
-              updatedAt: data.assistantMessage.createdAt,
+              updatedAt: data.conversation?.updatedAt ?? data.assistantMessage.createdAt,
             },
             messages: nextMessages,
           };
         },
       );
+      if (data.conversation) {
+        queryClient.setQueryData<Conversation[]>(['conversations'], (existing) => {
+          if (!existing) return existing;
+          const next = existing.map((item) =>
+            item.id === payload.conversationId
+              ? {
+                  ...item,
+                  title: data.conversation?.title ?? item.title,
+                  messageCount: (item.messageCount ?? 0) + 2,
+                  updatedAt: data.conversation?.updatedAt ?? item.updatedAt,
+                }
+              : item,
+          );
+          return next.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ['conversation', payload.conversationId] });
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    },
+    onError: (_error, payload) => {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+      void payload;
     },
   });
 }

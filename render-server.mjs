@@ -41,7 +41,7 @@ sqliteDb.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;');
 function makeStatement(query, boundValues = []) {
   return {
     bind(...values) {
-      return makeStatement(query, values);
+      return makeStatement(query, values.map((v) => (v === undefined ? null : v)));
     },
     async first() {
       try {
@@ -68,8 +68,8 @@ function makeStatement(query, boundValues = []) {
         return {
           success: true,
           meta: {
-            changes: info.changes,
-            last_row_id: info.lastInsertRowid,
+            changes: Number(info.changes ?? 0),
+            last_row_id: Number(info.lastInsertRowid ?? 0),
             duration: 0,
           },
         };

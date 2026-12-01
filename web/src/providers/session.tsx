@@ -44,6 +44,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return response.data.user;
     },
     onSuccess: (user) => {
+      queryClient.removeQueries({ queryKey: ['conversations'] });
+      queryClient.removeQueries({ queryKey: ['conversation'] });
+      queryClient.removeQueries({ queryKey: ['admin'] });
       queryClient.setQueryData(['session'], user);
     },
   });

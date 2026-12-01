@@ -54,7 +54,7 @@ erDiagram
         TEXT id PK "UUID primary key"
         TEXT user_id FK "References users(id) ON DELETE CASCADE"
         TEXT title "Session title (Default: 'New conversation')"
-        TEXT role_context "Role prompt context ('TEACHER', 'STUDENT')"
+        TEXT role_context "Role prompt context ('ADMIN', 'TEACHER', 'STUDENT')"
         TEXT created_at "ISO 8601 UTC timestamp"
         TEXT updated_at "ISO 8601 UTC timestamp"
     }
@@ -108,6 +108,7 @@ erDiagram
         TEXT token_hash UK "SHA-256 digest of invite token"
         TEXT email "Target teacher email address"
         TEXT role "CHECK ('TEACHER')"
+        TEXT subject "Optional teacher specialization"
         TEXT invited_by FK "References users(id) ON DELETE SET NULL"
         TEXT expires_at "Expiration ISO 8601 timestamp"
         TEXT used_at "Single-use claim timestamp (nullable)"

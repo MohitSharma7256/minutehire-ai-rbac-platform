@@ -1,209 +1,310 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="830" viewBox="0 0 1040 830" font-family="ui-sans-serif, system-ui, sans-serif">
-  <rect width="1040" height="830" fill="#fbfbfc" />
-  <text x="40" y="38" font-size="17" font-weight="600" fill="#111114">MinuteHire AI — entity relationship diagram</text>
-  <text x="40" y="55" font-size="11" fill="#6b7280">Cloudflare D1 (SQLite) · schema in server/migrations/001_init.sql · FK* = retained reference without an enforced constraint, so logs survive conversation deletion</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="800" viewBox="0 0 1140 800" font-family="ui-sans-serif, system-ui, sans-serif">
+  <rect width="1140" height="800" fill="#fbfbfc" />
+  <text x="40" y="38" font-size="17" font-weight="600" fill="#111114">MinuteHire AI — entity relationship diagram (7 tables)</text>
+  <text x="40" y="55" font-size="11" fill="#6b7280">Cloudflare D1 (SQLite) · schema in server/migrations/001_init.sql · FK* = logical reference retained on delete</text>
 
   <!-- users 1 : N conversations -->
-  <path d="M320 138 H338 V150 H356" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="324" y="134" font-size="10" fill="#6b7280">1</text>
-  <text x="342" y="146" font-size="10" fill="#6b7280">N</text>
-
+  <path d="M330 132 H362 V142 H380" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 1 : N email_verification_tokens -->
+  <path d="M160 328 V360" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 0..1 : N role_invitations -->
+  <path d="M260 328 V540" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
   <!-- conversations 1 : N messages -->
-  <path d="M628 138 H646 V150 H664" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="632" y="134" font-size="10" fill="#6b7280">1</text>
-  <text x="650" y="146" font-size="10" fill="#6b7280">N</text>
-
-  <!-- users 1 : N activity_logs -->
-  <path d="M100 301 V432 H356" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="106" y="315" font-size="10" fill="#6b7280">1</text>
-  <text x="342" y="428" font-size="10" fill="#6b7280">N</text>
-
-  <!-- conversations 1 : N activity_logs (logical reference) -->
-  <path d="M496 216 V358" fill="none" stroke="#9aa0ad" stroke-width="1.4" stroke-dasharray="4 3" />
-  <text x="502" y="230" font-size="10" fill="#6b7280">1</text>
-  <text x="502" y="354" font-size="10" fill="#6b7280">N</text>
+  <path d="M520 226 V260" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 0..1 : N activity_logs -->
+  <path d="M330 162 H710 V142 H740" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- conversations 0..1 : N activity_logs (logical) -->
+  <path d="M670 132 H720 V210 H740" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
+  <!-- messages 0..1 : N activity_logs (logical) -->
+  <path d="M690 312 H730 V227 H740" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
+  <!-- users 0..1 : N auth_events (logical) -->
+  <path d="M300 328 V654 H380" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
 
 <g>
-  <rect x="40" y="70" width="280" height="231" rx="10" fill="#ffffff" stroke="#d6d9e0" />
-  <path d="M40 106 V80 a10 10 0 0 1 10 -10 H310 a10 10 0 0 1 10 10 V106 Z" fill="#f3f4f7" stroke="#d6d9e0" />
-  <text x="52" y="93" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">users</text>
-  <text x="308" y="93" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">11 columns</text>
-<text x="52" y="118" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
-<rect x="224" y="109" width="20" height="11" rx="3" fill="#4f46e5" />
-<text x="234" y="117" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
-<text x="308" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="41" y="123" width="278" height="17" fill="#fafafb" />
-<text x="52" y="135" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">name</text>
-<text x="308" y="135" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="52" y="152" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">email</text>
-<rect x="224" y="143" width="20" height="11" rx="3" fill="#0f766e" />
-<text x="234" y="151" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
-<text x="308" y="152" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="41" y="157" width="278" height="17" fill="#fafafb" />
-<text x="52" y="169" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">password_hash</text>
-<text x="308" y="169" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="52" y="186" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
-<rect x="224" y="177" width="20" height="11" rx="3" fill="#b45309" />
-<text x="234" y="185" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
-<text x="308" y="186" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="41" y="191" width="278" height="17" fill="#fafafb" />
-<text x="52" y="203" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">is_active</text>
-<text x="308" y="203" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<text x="52" y="220" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">subject</text>
-<text x="308" y="220" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="41" y="225" width="278" height="17" fill="#fafafb" />
-<text x="52" y="237" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">grade_level</text>
-<text x="308" y="237" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="52" y="254" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">last_login_at</text>
-<text x="308" y="254" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="41" y="259" width="278" height="17" fill="#fafafb" />
-<text x="52" y="271" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
-<text x="308" y="271" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="52" y="288" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">updated_at</text>
-<text x="308" y="288" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+  <rect x="40" y="80" width="290" height="248" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M40 116 V90 a10 10 0 0 1 10 -10 H320 a10 10 0 0 1 10 10 V116 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="52" y="103" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">users</text>
+  <text x="318" y="103" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">12 columns</text>
+<text x="52" y="128" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="234" y="119" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="244" y="127" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="318" y="128" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="133" width="288" height="17" fill="#fafafb" />
+<text x="52" y="145" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">name</text>
+<text x="318" y="145" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="162" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">email</text>
+<rect x="234" y="153" width="20" height="11" rx="3" fill="#0f766e" />
+<text x="244" y="161" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
+<text x="318" y="162" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="167" width="288" height="17" fill="#fafafb" />
+<text x="52" y="179" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">password_hash</text>
+<text x="318" y="179" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="196" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
+<rect x="234" y="187" width="20" height="11" rx="3" fill="#b45309" />
+<text x="244" y="195" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="318" y="196" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="201" width="288" height="17" fill="#fafafb" />
+<text x="52" y="213" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">is_active</text>
+<text x="318" y="213" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<text x="52" y="230" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">subject</text>
+<text x="318" y="230" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="235" width="288" height="17" fill="#fafafb" />
+<text x="52" y="247" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">grade_level</text>
+<text x="318" y="247" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="264" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">email_verified_at</text>
+<text x="318" y="264" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="269" width="288" height="17" fill="#fafafb" />
+<text x="52" y="281" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">last_login_at</text>
+<text x="318" y="281" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="298" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="318" y="298" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="303" width="288" height="17" fill="#fafafb" />
+<text x="52" y="315" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">updated_at</text>
+<text x="318" y="315" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
 </g>
 <g>
-  <rect x="356" y="70" width="272" height="146" rx="10" fill="#ffffff" stroke="#d6d9e0" />
-  <path d="M356 106 V80 a10 10 0 0 1 10 -10 H618 a10 10 0 0 1 10 10 V106 Z" fill="#f3f4f7" stroke="#d6d9e0" />
-  <text x="368" y="93" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">conversations</text>
-  <text x="616" y="93" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">6 columns</text>
-<text x="368" y="118" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
-<rect x="532" y="109" width="20" height="11" rx="3" fill="#4f46e5" />
-<text x="542" y="117" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
-<text x="616" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="123" width="270" height="17" fill="#fafafb" />
-<text x="368" y="135" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
-<rect x="532" y="126" width="20" height="11" rx="3" fill="#0e7490" />
-<text x="542" y="134" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
-<text x="616" y="135" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="152" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">title</text>
-<text x="616" y="152" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="157" width="270" height="17" fill="#fafafb" />
-<text x="368" y="169" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role_context</text>
-<text x="616" y="169" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="186" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
-<text x="616" y="186" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="191" width="270" height="17" fill="#fafafb" />
-<text x="368" y="203" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">updated_at</text>
-<text x="616" y="203" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+  <rect x="40" y="360" width="290" height="146" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M40 396 V370 a10 10 0 0 1 10 -10 H320 a10 10 0 0 1 10 10 V396 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="52" y="383" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">email_verification_tokens</text>
+  <text x="318" y="383" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">6 columns</text>
+<text x="52" y="408" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="234" y="399" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="244" y="407" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="318" y="408" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="413" width="288" height="17" fill="#fafafb" />
+<text x="52" y="425" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
+<rect x="234" y="416" width="20" height="11" rx="3" fill="#0e7490" />
+<text x="244" y="424" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
+<text x="318" y="425" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="442" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">token_hash</text>
+<rect x="234" y="433" width="20" height="11" rx="3" fill="#0f766e" />
+<text x="244" y="441" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
+<text x="318" y="442" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="447" width="288" height="17" fill="#fafafb" />
+<text x="52" y="459" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">expires_at</text>
+<text x="318" y="459" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="476" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">consumed_at</text>
+<text x="318" y="476" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="481" width="288" height="17" fill="#fafafb" />
+<text x="52" y="493" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="318" y="493" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
 </g>
 <g>
-  <rect x="664" y="70" width="320" height="248" rx="10" fill="#ffffff" stroke="#d6d9e0" />
-  <path d="M664 106 V80 a10 10 0 0 1 10 -10 H974 a10 10 0 0 1 10 10 V106 Z" fill="#f3f4f7" stroke="#d6d9e0" />
-  <text x="676" y="93" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">messages</text>
-  <text x="972" y="93" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">12 columns</text>
-<text x="676" y="118" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
-<rect x="888" y="109" width="20" height="11" rx="3" fill="#4f46e5" />
-<text x="898" y="117" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
-<text x="972" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="665" y="123" width="318" height="17" fill="#fafafb" />
-<text x="676" y="135" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">conversation_id</text>
-<rect x="888" y="126" width="20" height="11" rx="3" fill="#0e7490" />
-<text x="898" y="134" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
-<text x="972" y="135" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="676" y="152" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
-<rect x="888" y="143" width="20" height="11" rx="3" fill="#b45309" />
-<text x="898" y="151" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
-<text x="972" y="152" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="665" y="157" width="318" height="17" fill="#fafafb" />
-<text x="676" y="169" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">content</text>
-<text x="972" y="169" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="676" y="186" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">source</text>
-<rect x="888" y="177" width="20" height="11" rx="3" fill="#b45309" />
-<text x="898" y="185" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
-<text x="972" y="186" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="665" y="191" width="318" height="17" fill="#fafafb" />
-<text x="676" y="203" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">client_message_id</text>
-<rect x="888" y="194" width="20" height="11" rx="3" fill="#0f766e" />
-<text x="898" y="202" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
-<text x="972" y="203" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="676" y="220" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">provider</text>
-<text x="972" y="220" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="665" y="225" width="318" height="17" fill="#fafafb" />
-<text x="676" y="237" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">model</text>
-<text x="972" y="237" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="676" y="254" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_in</text>
-<text x="972" y="254" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<rect x="665" y="259" width="318" height="17" fill="#fafafb" />
-<text x="676" y="271" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_out</text>
-<text x="972" y="271" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<text x="676" y="288" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">latency_ms</text>
-<text x="972" y="288" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<rect x="665" y="293" width="318" height="17" fill="#fafafb" />
-<text x="676" y="305" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
-<text x="972" y="305" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+  <rect x="40" y="540" width="290" height="197" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M40 576 V550 a10 10 0 0 1 10 -10 H320 a10 10 0 0 1 10 10 V576 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="52" y="563" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">role_invitations</text>
+  <text x="318" y="563" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">9 columns</text>
+<text x="52" y="588" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="234" y="579" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="244" y="587" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="318" y="588" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="593" width="288" height="17" fill="#fafafb" />
+<text x="52" y="605" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">token_hash</text>
+<rect x="234" y="596" width="20" height="11" rx="3" fill="#0f766e" />
+<text x="244" y="604" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
+<text x="318" y="605" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="622" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">email</text>
+<text x="318" y="622" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="627" width="288" height="17" fill="#fafafb" />
+<text x="52" y="639" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
+<rect x="234" y="630" width="20" height="11" rx="3" fill="#b45309" />
+<text x="244" y="638" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="318" y="639" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="656" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">subject</text>
+<text x="318" y="656" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="661" width="288" height="17" fill="#fafafb" />
+<text x="52" y="673" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">invited_by</text>
+<rect x="234" y="664" width="20" height="11" rx="3" fill="#0e7490" />
+<text x="244" y="672" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
+<text x="318" y="673" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="690" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">expires_at</text>
+<text x="318" y="690" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="41" y="695" width="288" height="17" fill="#fafafb" />
+<text x="52" y="707" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">used_at</text>
+<text x="318" y="707" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="52" y="724" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="318" y="724" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
 </g>
 <g>
-  <rect x="356" y="372" width="420" height="384" rx="10" fill="#ffffff" stroke="#d6d9e0" />
-  <path d="M356 408 V382 a10 10 0 0 1 10 -10 H766 a10 10 0 0 1 10 10 V408 Z" fill="#f3f4f7" stroke="#d6d9e0" />
-  <text x="368" y="395" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">activity_logs</text>
-  <text x="764" y="395" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">20 columns</text>
-<text x="368" y="420" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
-<rect x="680" y="411" width="20" height="11" rx="3" fill="#4f46e5" />
-<text x="690" y="419" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
-<text x="764" y="420" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="425" width="418" height="17" fill="#fafafb" />
-<text x="368" y="437" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
-<rect x="680" y="428" width="20" height="11" rx="3" fill="#0e7490" />
-<text x="690" y="436" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
-<text x="764" y="437" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="454" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_email</text>
-<text x="764" y="454" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="459" width="418" height="17" fill="#fafafb" />
-<text x="368" y="471" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_name</text>
-<text x="764" y="471" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="488" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_role</text>
-<text x="764" y="488" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="493" width="418" height="17" fill="#fafafb" />
-<text x="368" y="505" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">conversation_id</text>
-<rect x="680" y="496" width="26" height="11" rx="3" fill="#0e7490" />
-<text x="693" y="504" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK*</text>
-<text x="764" y="505" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="522" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">message_id</text>
-<text x="764" y="522" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="527" width="418" height="17" fill="#fafafb" />
-<text x="368" y="539" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">prompt_text</text>
-<text x="764" y="539" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="556" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">response_text</text>
-<text x="764" y="556" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="561" width="418" height="17" fill="#fafafb" />
-<text x="368" y="573" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">status</text>
-<rect x="680" y="564" width="20" height="11" rx="3" fill="#b45309" />
-<text x="690" y="572" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
-<text x="764" y="573" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="590" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">error_code</text>
-<text x="764" y="590" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="595" width="418" height="17" fill="#fafafb" />
-<text x="368" y="607" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">error_message</text>
-<text x="764" y="607" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="624" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">source</text>
-<text x="764" y="624" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="629" width="418" height="17" fill="#fafafb" />
-<text x="368" y="641" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">provider</text>
-<text x="764" y="641" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<text x="368" y="658" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">model</text>
-<text x="764" y="658" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="663" width="418" height="17" fill="#fafafb" />
-<text x="368" y="675" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">latency_ms</text>
-<text x="764" y="675" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<text x="368" y="692" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_in</text>
-<text x="764" y="692" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<rect x="357" y="697" width="418" height="17" fill="#fafafb" />
-<text x="368" y="709" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_out</text>
-<text x="764" y="709" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
-<text x="368" y="726" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">request_id</text>
-<text x="764" y="726" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
-<rect x="357" y="731" width="418" height="17" fill="#fafafb" />
-<text x="368" y="743" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
-<text x="764" y="743" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+  <rect x="380" y="80" width="290" height="146" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M380 116 V90 a10 10 0 0 1 10 -10 H660 a10 10 0 0 1 10 10 V116 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="392" y="103" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">conversations</text>
+  <text x="658" y="103" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">6 columns</text>
+<text x="392" y="128" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="574" y="119" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="584" y="127" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="658" y="128" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="133" width="288" height="17" fill="#fafafb" />
+<text x="392" y="145" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
+<rect x="574" y="136" width="20" height="11" rx="3" fill="#0e7490" />
+<text x="584" y="144" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
+<text x="658" y="145" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="162" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">title</text>
+<text x="658" y="162" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="167" width="288" height="17" fill="#fafafb" />
+<text x="392" y="179" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role_context</text>
+<text x="658" y="179" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="196" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="658" y="196" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="201" width="288" height="17" fill="#fafafb" />
+<text x="392" y="213" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">updated_at</text>
+<text x="658" y="213" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+</g>
+<g>
+  <rect x="380" y="260" width="310" height="248" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M380 296 V270 a10 10 0 0 1 10 -10 H680 a10 10 0 0 1 10 10 V296 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="392" y="283" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">messages</text>
+  <text x="678" y="283" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">12 columns</text>
+<text x="392" y="308" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="594" y="299" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="604" y="307" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="678" y="308" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="313" width="308" height="17" fill="#fafafb" />
+<text x="392" y="325" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">conversation_id</text>
+<rect x="594" y="316" width="20" height="11" rx="3" fill="#0e7490" />
+<text x="604" y="324" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
+<text x="678" y="325" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="342" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
+<rect x="594" y="333" width="20" height="11" rx="3" fill="#b45309" />
+<text x="604" y="341" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="678" y="342" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="347" width="308" height="17" fill="#fafafb" />
+<text x="392" y="359" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">content</text>
+<text x="678" y="359" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="376" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">source</text>
+<rect x="594" y="367" width="20" height="11" rx="3" fill="#b45309" />
+<text x="604" y="375" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="678" y="376" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="381" width="308" height="17" fill="#fafafb" />
+<text x="392" y="393" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">client_message_id</text>
+<rect x="594" y="384" width="20" height="11" rx="3" fill="#0f766e" />
+<text x="604" y="392" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">UQ</text>
+<text x="678" y="393" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="410" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">provider</text>
+<text x="678" y="410" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="415" width="308" height="17" fill="#fafafb" />
+<text x="392" y="427" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">model</text>
+<text x="678" y="427" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="444" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_in</text>
+<text x="678" y="444" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<rect x="381" y="449" width="308" height="17" fill="#fafafb" />
+<text x="392" y="461" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_out</text>
+<text x="678" y="461" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<text x="392" y="478" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">latency_ms</text>
+<text x="678" y="478" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<rect x="381" y="483" width="308" height="17" fill="#fafafb" />
+<text x="392" y="495" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="678" y="495" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+</g>
+<g>
+  <rect x="380" y="540" width="290" height="197" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M380 576 V550 a10 10 0 0 1 10 -10 H660 a10 10 0 0 1 10 10 V576 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="392" y="563" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">auth_events</text>
+  <text x="658" y="563" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">9 columns</text>
+<text x="392" y="588" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="574" y="579" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="584" y="587" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="658" y="588" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="593" width="288" height="17" fill="#fafafb" />
+<text x="392" y="605" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">event</text>
+<text x="658" y="605" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="622" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">outcome</text>
+<rect x="574" y="613" width="20" height="11" rx="3" fill="#b45309" />
+<text x="584" y="621" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="658" y="622" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="627" width="288" height="17" fill="#fafafb" />
+<text x="392" y="639" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">email</text>
+<text x="658" y="639" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="656" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
+<rect x="574" y="647" width="26" height="11" rx="3" fill="#d97706" />
+<text x="587" y="655" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK*</text>
+<text x="658" y="656" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="661" width="288" height="17" fill="#fafafb" />
+<text x="392" y="673" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">role</text>
+<text x="658" y="673" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="690" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">reason</text>
+<text x="658" y="690" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="381" y="695" width="288" height="17" fill="#fafafb" />
+<text x="392" y="707" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">ip</text>
+<text x="658" y="707" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="392" y="724" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="658" y="724" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+</g>
+<g>
+  <rect x="740" y="80" width="360" height="384" rx="10" fill="#ffffff" stroke="#d6d9e0" />
+  <path d="M740 116 V90 a10 10 0 0 1 10 -10 H1090 a10 10 0 0 1 10 10 V116 Z" fill="#f3f4f7" stroke="#d6d9e0" />
+  <text x="752" y="103" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#111114">activity_logs</text>
+  <text x="1088" y="103" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">20 columns</text>
+<text x="752" y="128" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">id</text>
+<rect x="1004" y="119" width="20" height="11" rx="3" fill="#4f46e5" />
+<text x="1014" y="127" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">PK</text>
+<text x="1088" y="128" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="133" width="358" height="17" fill="#fafafb" />
+<text x="752" y="145" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_id</text>
+<rect x="1004" y="136" width="20" height="11" rx="3" fill="#0e7490" />
+<text x="1014" y="144" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK</text>
+<text x="1088" y="145" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="162" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_email</text>
+<text x="1088" y="162" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="167" width="358" height="17" fill="#fafafb" />
+<text x="752" y="179" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_name</text>
+<text x="1088" y="179" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="196" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">user_role</text>
+<text x="1088" y="196" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="201" width="358" height="17" fill="#fafafb" />
+<text x="752" y="213" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">conversation_id</text>
+<rect x="1004" y="204" width="26" height="11" rx="3" fill="#d97706" />
+<text x="1017" y="212" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK*</text>
+<text x="1088" y="213" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="230" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">message_id</text>
+<rect x="1004" y="221" width="26" height="11" rx="3" fill="#d97706" />
+<text x="1017" y="229" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">FK*</text>
+<text x="1088" y="230" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="235" width="358" height="17" fill="#fafafb" />
+<text x="752" y="247" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">prompt_text</text>
+<text x="1088" y="247" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="264" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">response_text</text>
+<text x="1088" y="264" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="269" width="358" height="17" fill="#fafafb" />
+<text x="752" y="281" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">status</text>
+<rect x="1004" y="272" width="20" height="11" rx="3" fill="#b45309" />
+<text x="1014" y="280" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">CK</text>
+<text x="1088" y="281" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="298" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">error_code</text>
+<text x="1088" y="298" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="303" width="358" height="17" fill="#fafafb" />
+<text x="752" y="315" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">error_message</text>
+<text x="1088" y="315" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="332" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">source</text>
+<text x="1088" y="332" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="337" width="358" height="17" fill="#fafafb" />
+<text x="752" y="349" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">provider</text>
+<text x="1088" y="349" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<text x="752" y="366" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">model</text>
+<text x="1088" y="366" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="371" width="358" height="17" fill="#fafafb" />
+<text x="752" y="383" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">latency_ms</text>
+<text x="1088" y="383" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<text x="752" y="400" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_in</text>
+<text x="1088" y="400" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<rect x="741" y="405" width="358" height="17" fill="#fafafb" />
+<text x="752" y="417" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">tokens_out</text>
+<text x="1088" y="417" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">INTEGER</text>
+<text x="752" y="434" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">request_id</text>
+<text x="1088" y="434" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
+<rect x="741" y="439" width="358" height="17" fill="#fafafb" />
+<text x="752" y="451" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">created_at</text>
+<text x="1088" y="451" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">TEXT</text>
 </g>
 
   <g font-size="10" fill="#6b7280">
-    <rect x="700" y="784" width="20" height="11" rx="3" fill="#4f46e5" />
-    <text x="724" y="793" fill="#111114">primary key</text>
-    <rect x="800" y="784" width="20" height="11" rx="3" fill="#0e7490" />
-    <text x="824" y="793" fill="#111114">foreign key</text>
-    <rect x="900" y="784" width="20" height="11" rx="3" fill="#b45309" />
-    <text x="924" y="793" fill="#111114">check</text>
+    <rect x="740" y="754" width="20" height="11" rx="3" fill="#4f46e5" />
+    <text x="764" y="763" fill="#111114">primary key</text>
+    <rect x="840" y="754" width="20" height="11" rx="3" fill="#0e7490" />
+    <text x="864" y="763" fill="#111114">foreign key</text>
+    <rect x="940" y="754" width="26" height="11" rx="3" fill="#d97706" />
+    <text x="970" y="763" fill="#111114">logical FK</text>
+    <rect x="1036" y="754" width="20" height="11" rx="3" fill="#b45309" />
+    <text x="1060" y="763" fill="#111114">check</text>
   </g>
 </svg>

@@ -339,6 +339,7 @@ export function buildOpenApiDocument(origin: string) {
             properties: {
               token: { type: 'string', description: 'Opaque invitation token from the invite link.' },
               fullName: { type: 'string', example: 'Dana Whitfield' },
+              subject: { type: 'string', example: 'Mathematics' },
               password: { type: 'string', format: 'password' },
               confirmPassword: { type: 'string', format: 'password' },
               termsAccepted: { type: 'boolean', enum: [true] },
@@ -414,9 +415,9 @@ export function buildOpenApiDocument(origin: string) {
         },
         post: {
           tags: ['Admin'],
-          summary: 'Provision a teacher or admin account',
+          summary: 'Provision a user account',
           description:
-            'Admin only — the only route that can create an ADMIN. Students are never provisioned here.',
+            'Admin only — provisions a STUDENT, TEACHER, or ADMIN account directly without public verification.',
           requestBody: jsonBody({
             type: 'object',
             required: ['name', 'email', 'password', 'role'],
@@ -424,7 +425,9 @@ export function buildOpenApiDocument(origin: string) {
               name: { type: 'string' },
               email: { type: 'string', format: 'email' },
               password: { type: 'string', format: 'password' },
-              role: { type: 'string', enum: ['TEACHER', 'ADMIN'] },
+              role: { type: 'string', enum: ['STUDENT', 'TEACHER', 'ADMIN'] },
+              subject: { type: 'string', example: 'Physics' },
+              gradeLevel: { type: 'string', example: 'Grade 10' },
             },
           }),
           responses: {
@@ -455,6 +458,7 @@ export function buildOpenApiDocument(origin: string) {
             properties: {
               email: { type: 'string', format: 'email' },
               role: { type: 'string', enum: ['TEACHER'], default: 'TEACHER' },
+              subject: { type: 'string', example: 'Chemistry' },
             },
           }),
           responses: {
@@ -474,6 +478,32 @@ export function buildOpenApiDocument(origin: string) {
             200: { description: 'Invitation revoked' },
             403: errorResponse('Admin role required'),
             404: errorResponse('Invitation already used, expired or gone'),
+          },
+        },
+      },
+      '/api/v1/admin/users/{id}/reset-password': {
+        post: {
+          tags: ['Admin'],
+          summary: 'Reset a user password',
+          description: 'Admin only. Sets a new strong password for the specified user.',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['newPassword'],
+            properties: {
+              newPassword: {
+                type: 'string',
+                format: 'password',
+                description: 'At least 10 characters with an uppercase letter, a lowercase letter and a number.',
+              },
+            },
+          }),
+          responses: {
+            200: { description: 'Password reset' },
+            400: errorResponse('Validation error'),
+            401: errorResponse('Not authenticated'),
+            403: errorResponse('Admin role required'),
+            404: errorResponse('User not found'),
           },
         },
       },
@@ -503,6 +533,56 @@ export function buildOpenApiDocument(origin: string) {
               },
             },
             401: errorResponse('Not signed in or session expired'),
+          },
+        },
+        patch: {
+          tags: ['Auth'],
+          summary: 'Update my profile',
+          description: 'Updates the authenticated user name and optional teacher subject or student gradeLevel.',
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['name'],
+            properties: {
+              name: { type: 'string', example: 'Alex Morgan' },
+              subject: { type: ['string', 'null'], example: 'Physics' },
+              gradeLevel: { type: ['string', 'null'], example: 'Grade 11' },
+            },
+          }),
+          responses: {
+            200: {
+              description: 'Profile updated',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: { data: { type: 'object', properties: { user: { $ref: '#/components/schemas/User' } } } },
+                  },
+                },
+              },
+            },
+            400: errorResponse('Validation error'),
+            401: errorResponse('Not signed in or session expired'),
+          },
+        },
+      },
+      '/api/v1/auth/change-password': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Change my password',
+          description: 'Verifies currentPassword and updates to newPassword.',
+          requestBody: jsonBody({
+            type: 'object',
+            required: ['currentPassword', 'newPassword', 'confirmPassword'],
+            properties: {
+              currentPassword: { type: 'string', format: 'password' },
+              newPassword: { type: 'string', format: 'password' },
+              confirmPassword: { type: 'string', format: 'password' },
+            },
+          }),
+          responses: {
+            200: { description: 'Password updated' },
+            400: errorResponse('Validation error'),
+            401: errorResponse('Invalid current password or not signed in'),
           },
         },
       },

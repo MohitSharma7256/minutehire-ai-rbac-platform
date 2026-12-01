@@ -9,8 +9,8 @@ const TABLES = [
   {
     name: 'users',
     x: 40,
-    y: 70,
-    w: 280,
+    y: 80,
+    w: 290,
     columns: [
       ['id', 'TEXT', 'PK'],
       ['name', 'TEXT', ''],
@@ -20,16 +20,48 @@ const TABLES = [
       ['is_active', 'INTEGER', ''],
       ['subject', 'TEXT', ''],
       ['grade_level', 'TEXT', ''],
+      ['email_verified_at', 'TEXT', ''],
       ['last_login_at', 'TEXT', ''],
       ['created_at', 'TEXT', ''],
       ['updated_at', 'TEXT', ''],
     ],
   },
   {
+    name: 'email_verification_tokens',
+    x: 40,
+    y: 360,
+    w: 290,
+    columns: [
+      ['id', 'TEXT', 'PK'],
+      ['user_id', 'TEXT', 'FK'],
+      ['token_hash', 'TEXT', 'UQ'],
+      ['expires_at', 'TEXT', ''],
+      ['consumed_at', 'TEXT', ''],
+      ['created_at', 'TEXT', ''],
+    ],
+  },
+  {
+    name: 'role_invitations',
+    x: 40,
+    y: 540,
+    w: 290,
+    columns: [
+      ['id', 'TEXT', 'PK'],
+      ['token_hash', 'TEXT', 'UQ'],
+      ['email', 'TEXT', ''],
+      ['role', 'TEXT', 'CK'],
+      ['subject', 'TEXT', ''],
+      ['invited_by', 'TEXT', 'FK'],
+      ['expires_at', 'TEXT', ''],
+      ['used_at', 'TEXT', ''],
+      ['created_at', 'TEXT', ''],
+    ],
+  },
+  {
     name: 'conversations',
-    x: 356,
-    y: 70,
-    w: 272,
+    x: 380,
+    y: 80,
+    w: 290,
     columns: [
       ['id', 'TEXT', 'PK'],
       ['user_id', 'TEXT', 'FK'],
@@ -41,9 +73,9 @@ const TABLES = [
   },
   {
     name: 'messages',
-    x: 664,
-    y: 70,
-    w: 320,
+    x: 380,
+    y: 260,
+    w: 310,
     columns: [
       ['id', 'TEXT', 'PK'],
       ['conversation_id', 'TEXT', 'FK'],
@@ -60,10 +92,27 @@ const TABLES = [
     ],
   },
   {
+    name: 'auth_events',
+    x: 380,
+    y: 540,
+    w: 290,
+    columns: [
+      ['id', 'TEXT', 'PK'],
+      ['event', 'TEXT', ''],
+      ['outcome', 'TEXT', 'CK'],
+      ['email', 'TEXT', ''],
+      ['user_id', 'TEXT', 'FK*'],
+      ['role', 'TEXT', ''],
+      ['reason', 'TEXT', ''],
+      ['ip', 'TEXT', ''],
+      ['created_at', 'TEXT', ''],
+    ],
+  },
+  {
     name: 'activity_logs',
-    x: 356,
-    y: 372,
-    w: 420,
+    x: 740,
+    y: 80,
+    w: 360,
     columns: [
       ['id', 'TEXT', 'PK'],
       ['user_id', 'TEXT', 'FK'],
@@ -71,7 +120,7 @@ const TABLES = [
       ['user_name', 'TEXT', ''],
       ['user_role', 'TEXT', ''],
       ['conversation_id', 'TEXT', 'FK*'],
-      ['message_id', 'TEXT', ''],
+      ['message_id', 'TEXT', 'FK*'],
       ['prompt_text', 'TEXT', ''],
       ['response_text', 'TEXT', ''],
       ['status', 'TEXT', 'CK'],
@@ -95,17 +144,16 @@ const PAD_BOTTOM = 8;
 const BADGE_STYLE = {
   PK: { fill: '#4f46e5', text: '#ffffff' },
   FK: { fill: '#0e7490', text: '#ffffff' },
-  'FK*': { fill: '#0e7490', text: '#ffffff' },
+  'FK*': { fill: '#d97706', text: '#ffffff' },
   CK: { fill: '#b45309', text: '#ffffff' },
   UQ: { fill: '#0f766e', text: '#ffffff' },
 };
 
 const height = (table) => HEADER_H + table.columns.length * ROW_H + PAD_BOTTOM;
-
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const CANVAS_W = 1040;
-const CANVAS_H = 830;
+const CANVAS_W = 1140;
+const CANVAS_H = 800;
 
 function renderTable(table) {
   const h = height(table);
@@ -120,13 +168,9 @@ function renderTable(table) {
     const top = table.y + HEADER_H + index * ROW_H;
     const baseline = top + 12;
     if (index % 2 === 1) {
-      parts.push(
-        `<rect x="${table.x + 1}" y="${top}" width="${table.w - 2}" height="${ROW_H}" fill="#fafafb" />`,
-      );
+      parts.push(`<rect x="${table.x + 1}" y="${top}" width="${table.w - 2}" height="${ROW_H}" fill="#fafafb" />`);
     }
-    parts.push(
-      `<text x="${table.x + 12}" y="${baseline}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">${esc(name)}</text>`,
-    );
+    parts.push(`<text x="${table.x + 12}" y="${baseline}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#1f2430">${esc(name)}</text>`);
     if (badge) {
       const style = BADGE_STYLE[badge] ?? BADGE_STYLE.CK;
       parts.push(
@@ -134,9 +178,7 @@ function renderTable(table) {
         `<text x="${table.x + table.w - 96 + (badge.length > 2 ? 13 : 10)}" y="${top + 11}" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="700" fill="${style.text}">${esc(badge)}</text>`,
       );
     }
-    parts.push(
-      `<text x="${table.x + table.w - 12}" y="${baseline}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">${esc(type)}</text>`,
-    );
+    parts.push(`<text x="${table.x + table.w - 12}" y="${baseline}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#8b909c">${esc(type)}</text>`);
   });
 
   parts.push('</g>');
@@ -144,59 +186,62 @@ function renderTable(table) {
 }
 
 const users = TABLES[0];
-const conversations = TABLES[1];
-const messages = TABLES[2];
-const logs = TABLES[3];
+const verif = TABLES[1];
+const invites = TABLES[2];
+const conversations = TABLES[3];
+const messages = TABLES[4];
+const authEvents = TABLES[5];
+const logs = TABLES[6];
 
-const convY = conversations.y + 80;
-const msgY = messages.y + 80;
-const logY = logs.y + 60;
-const userBottom = users.y + height(users);
+const usersBottom = users.y + height(users);
 const convBottom = conversations.y + height(conversations);
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}" viewBox="0 0 ${CANVAS_W} ${CANVAS_H}" font-family="ui-sans-serif, system-ui, sans-serif">
   <rect width="${CANVAS_W}" height="${CANVAS_H}" fill="#fbfbfc" />
-  <text x="40" y="38" font-size="17" font-weight="600" fill="#111114">MinuteHire AI — entity relationship diagram</text>
-  <text x="40" y="55" font-size="11" fill="#6b7280">Cloudflare D1 (SQLite) · schema in server/migrations/001_init.sql · FK* = retained reference without an enforced constraint, so logs survive conversation deletion</text>
+  <text x="40" y="38" font-size="17" font-weight="600" fill="#111114">MinuteHire AI — entity relationship diagram (7 tables)</text>
+  <text x="40" y="55" font-size="11" fill="#6b7280">Cloudflare D1 (SQLite) · schema in server/migrations/001_init.sql · FK* = logical reference retained on delete</text>
 
   <!-- users 1 : N conversations -->
-  <path d="M${users.x + users.w} ${convY - 12} H${conversations.x - 18} V${convY} H${conversations.x}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="${users.x + users.w + 4}" y="${convY - 16}" font-size="10" fill="#6b7280">1</text>
-  <text x="${conversations.x - 14}" y="${convY - 4}" font-size="10" fill="#6b7280">N</text>
-
+  <path d="M${users.x + users.w} ${users.y + 52} H${conversations.x - 18} V${conversations.y + 62} H${conversations.x}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 1 : N email_verification_tokens -->
+  <path d="M${users.x + 120} ${usersBottom} V${verif.y}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 0..1 : N role_invitations -->
+  <path d="M${users.x + 220} ${usersBottom} V${invites.y}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
   <!-- conversations 1 : N messages -->
-  <path d="M${conversations.x + conversations.w} ${msgY - 12} H${messages.x - 18} V${msgY} H${messages.x}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="${conversations.x + conversations.w + 4}" y="${msgY - 16}" font-size="10" fill="#6b7280">1</text>
-  <text x="${messages.x - 14}" y="${msgY - 4}" font-size="10" fill="#6b7280">N</text>
-
-  <!-- users 1 : N activity_logs -->
-  <path d="M${users.x + 60} ${userBottom} V${logY} H${logs.x}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
-  <text x="${users.x + 66}" y="${userBottom + 14}" font-size="10" fill="#6b7280">1</text>
-  <text x="${logs.x - 14}" y="${logY - 4}" font-size="10" fill="#6b7280">N</text>
-
-  <!-- conversations 1 : N activity_logs (logical reference) -->
-  <path d="M${conversations.x + 140} ${convBottom} V${logs.y - 14}" fill="none" stroke="#9aa0ad" stroke-width="1.4" stroke-dasharray="4 3" />
-  <text x="${conversations.x + 146}" y="${convBottom + 14}" font-size="10" fill="#6b7280">1</text>
-  <text x="${conversations.x + 146}" y="${logs.y - 18}" font-size="10" fill="#6b7280">N</text>
+  <path d="M${conversations.x + 140} ${convBottom} V${messages.y}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- users 0..1 : N activity_logs -->
+  <path d="M${users.x + users.w} ${users.y + 82} H710 V${logs.y + 62} H${logs.x}" fill="none" stroke="#9aa0ad" stroke-width="1.4" />
+  <!-- conversations 0..1 : N activity_logs (logical) -->
+  <path d="M${conversations.x + conversations.w} ${conversations.y + 52} H720 V${logs.y + 130} H${logs.x}" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
+  <!-- messages 0..1 : N activity_logs (logical) -->
+  <path d="M${messages.x + messages.w} ${messages.y + 52} H730 V${logs.y + 147} H${logs.x}" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
+  <!-- users 0..1 : N auth_events (logical) -->
+  <path d="M${users.x + 260} ${usersBottom} V${authEvents.y + 114} H${authEvents.x}" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 3" />
 
 ${TABLES.map(renderTable).join('\n')}
 
   <g font-size="10" fill="#6b7280">
-    <rect x="700" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#4f46e5" />
-    <text x="724" y="${CANVAS_H - 37}" fill="#111114">primary key</text>
-    <rect x="800" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#0e7490" />
-    <text x="824" y="${CANVAS_H - 37}" fill="#111114">foreign key</text>
-    <rect x="900" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#b45309" />
-    <text x="924" y="${CANVAS_H - 37}" fill="#111114">check</text>
+    <rect x="740" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#4f46e5" />
+    <text x="764" y="${CANVAS_H - 37}" fill="#111114">primary key</text>
+    <rect x="840" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#0e7490" />
+    <text x="864" y="${CANVAS_H - 37}" fill="#111114">foreign key</text>
+    <rect x="940" y="${CANVAS_H - 46}" width="26" height="11" rx="3" fill="#d97706" />
+    <text x="970" y="${CANVAS_H - 37}" fill="#111114">logical FK</text>
+    <rect x="1036" y="${CANVAS_H - 46}" width="20" height="11" rx="3" fill="#b45309" />
+    <text x="1060" y="${CANVAS_H - 37}" fill="#111114">check</text>
   </g>
 </svg>
 `;
 
 const mermaid = `erDiagram
     USERS ||--o{ CONVERSATIONS : "owns"
-    USERS ||--o{ ACTIVITY_LOGS : "generates"
     CONVERSATIONS ||--o{ MESSAGES : "contains"
-    CONVERSATIONS ||--o{ ACTIVITY_LOGS : "records (logical)"
+    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : "verifies"
+    USERS |o--o{ ROLE_INVITATIONS : "invites"
+    USERS |o--o{ ACTIVITY_LOGS : "generates"
+    CONVERSATIONS |o--o{ ACTIVITY_LOGS : "records (logical)"
+    MESSAGES |o--o{ ACTIVITY_LOGS : "triggers (logical)"
+    USERS |o--o{ AUTH_EVENTS : "audits (logical)"
 
     USERS {
         TEXT id PK
@@ -207,9 +252,31 @@ const mermaid = `erDiagram
         INTEGER is_active
         TEXT subject
         TEXT grade_level
+        TEXT email_verified_at
         TEXT last_login_at
         TEXT created_at
         TEXT updated_at
+    }
+
+    EMAIL_VERIFICATION_TOKENS {
+        TEXT id PK
+        TEXT user_id FK
+        TEXT token_hash UK
+        TEXT expires_at
+        TEXT consumed_at
+        TEXT created_at
+    }
+
+    ROLE_INVITATIONS {
+        TEXT id PK
+        TEXT token_hash UK
+        TEXT email
+        TEXT role
+        TEXT subject
+        TEXT invited_by FK
+        TEXT expires_at
+        TEXT used_at
+        TEXT created_at
     }
 
     CONVERSATIONS {
@@ -227,12 +294,24 @@ const mermaid = `erDiagram
         TEXT role
         TEXT content
         TEXT source
-        TEXT client_message_id
+        TEXT client_message_id UK
         TEXT provider
         TEXT model
         INTEGER tokens_in
         INTEGER tokens_out
         INTEGER latency_ms
+        TEXT created_at
+    }
+
+    AUTH_EVENTS {
+        TEXT id PK
+        TEXT event
+        TEXT outcome
+        TEXT email
+        TEXT user_id
+        TEXT role
+        TEXT reason
+        TEXT ip
         TEXT created_at
     }
 
