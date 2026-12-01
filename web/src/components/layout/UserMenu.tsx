@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, ChevronDown, LogOut } from 'lucide-react';
+import { BookOpen, ChevronDown, LogOut, UserCog } from 'lucide-react';
 import { useSession } from '../../providers/session';
 import { RoleBadge } from '../ui';
+import { ProfileModal } from './ProfileModal';
 import { useToast } from '../toast';
 import { initials } from '../../lib/format';
 import { cn } from '../../lib/cn';
@@ -10,6 +11,7 @@ import { cn } from '../../lib/cn';
 export function UserMenu() {
   const { user, logout } = useSession();
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -50,11 +52,33 @@ export function UserMenu() {
           <div className="border-b border-line px-3.5 py-3">
             <p className="truncate text-[13px] font-semibold text-ink">{user.name}</p>
             <p className="truncate text-[12px] text-muted">{user.email}</p>
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <RoleBadge role={user.role} size="sm" />
+              {user.role === 'TEACHER' && user.subject ? (
+                <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[10.5px] font-medium text-muted">
+                  {user.subject}
+                </span>
+              ) : null}
+              {user.role === 'STUDENT' && user.gradeLevel ? (
+                <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[10.5px] font-medium text-muted">
+                  {user.gradeLevel}
+                </span>
+              ) : null}
             </div>
           </div>
           <div className="p-1">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                setProfileOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-left text-[13px] text-ink-2 transition-colors hover:bg-surface-2"
+            >
+              <UserCog className="h-4 w-4 text-muted" />
+              Profile &amp; password
+            </button>
             <button
               type="button"
               role="menuitem"
@@ -91,6 +115,8 @@ export function UserMenu() {
           </div>
         </div>
       ) : null}
+
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 }

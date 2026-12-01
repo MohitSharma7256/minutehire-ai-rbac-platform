@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import type { AppBindings } from '../types';
 import { requireAuth, requireRole } from '../auth/guards';
 import {
+  adminResetPasswordSchema,
   analyticsQuerySchema,
   createInvitationSchema,
   logIdSchema,
@@ -16,6 +17,7 @@ import * as usersRepo from '../db/users.repo';
 import { overview } from '../services/analytics.service';
 import { toLogDto } from '../services/message.service';
 import {
+  adminResetPassword,
   createInvitation,
   listInvitations,
   provisionUser,
@@ -98,6 +100,8 @@ adminRoutes.get('/users', async (c) => {
       name: row.name,
       email: row.email,
       role: row.role,
+      subject: row.subject ?? null,
+      gradeLevel: row.grade_level ?? null,
       status: !row.is_active ? 'PENDING_VERIFICATION' : 'ACTIVE',
       emailVerified: Boolean(row.email_verified_at),
       createdAt: row.created_at,
@@ -107,12 +111,21 @@ adminRoutes.get('/users', async (c) => {
   );
 });
 
-/** Admin-authorized provisioning — the only path that can create an ADMIN row. */
+/** Admin-authorized provisioning across Student, Teacher and Admin accounts. */
 adminRoutes.post('/users', async (c) => {
   const payload = parse(provisionUserSchema, await c.req.json().catch(() => ({})));
   const admin = c.get('user');
   const user = await provisionUser(c.env, payload, { id: admin.id, email: admin.email }, clientIp(c));
   return c.json({ data: { user } }, 201);
+});
+
+/** Admin-authorized password reset for any user account. */
+adminRoutes.post('/users/:id/reset-password', async (c) => {
+  const { id } = parse(logIdSchema, { id: c.req.param('id') });
+  const payload = parse(adminResetPasswordSchema, await c.req.json().catch(() => ({})));
+  const admin = c.get('user');
+  await adminResetPassword(c.env, id, payload.newPassword, { id: admin.id, email: admin.email }, clientIp(c));
+  return ok(c, { reset: true });
 });
 
 adminRoutes.get('/invitations', async (c) => {

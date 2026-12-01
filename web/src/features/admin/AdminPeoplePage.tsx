@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { MailPlus, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
+import { KeyRound, MailPlus, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import { AdminShell } from '../../components/layout/AdminShell';
 import {
   Button,
@@ -10,15 +10,17 @@ import {
   Field,
   IconButton,
   Input,
+  Modal,
   RoleBadge,
   Select,
   Skeleton,
 } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { ApiError } from '../../lib/api';
-import type { InvitationRow } from './people-api';
+import type { AdminUserRow, InvitationRow } from './people-api';
 import {
   useAdminPeople,
+  useAdminResetPassword,
   useCreateInvitation,
   useProvisionUser,
   useRevokeInvitation,
@@ -47,27 +49,39 @@ export function AdminPeoplePage() {
   const provision = useProvisionUser();
   const invite = useCreateInvitation();
   const revoke = useRevokeInvitation();
+  const resetPassword = useAdminResetPassword();
   const toast = useToast();
 
   const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteSubject, setInviteSubject] = useState('');
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [createdInvite, setCreatedInvite] = useState<CreatedInvitation | null>(null);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'TEACHER' | 'ADMIN'>('TEACHER');
+  const [role, setRole] = useState<'STUDENT' | 'TEACHER' | 'ADMIN'>('TEACHER');
+  const [subject, setSubject] = useState('');
+  const [gradeLevel, setGradeLevel] = useState('');
   const [provisionError, setProvisionError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
+  const [resetDraft, setResetDraft] = useState('');
+  const [resetError, setResetError] = useState<string | null>(null);
 
   async function onInvite(event: FormEvent) {
     event.preventDefault();
     setInviteError(null);
     setCreatedInvite(null);
     try {
-      const created = await invite.mutateAsync({ email: inviteEmail.trim() });
+      const created = await invite.mutateAsync({
+        email: inviteEmail.trim(),
+        ...(inviteSubject.trim() ? { subject: inviteSubject.trim() } : {}),
+      });
       setCreatedInvite(created);
       setInviteEmail('');
+      setInviteSubject('');
       toast.success('Invitation issued', `Valid for 7 days, for ${created.email}.`);
     } catch (caught) {
       setInviteError(caught instanceof ApiError ? caught.message : 'The invitation could not be created.');
@@ -79,11 +93,20 @@ export function AdminPeoplePage() {
     setProvisionError(null);
     setFieldErrors({});
     try {
-      const created = await provision.mutateAsync({ name: name.trim(), email: email.trim(), password, role });
+      const created = await provision.mutateAsync({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        role,
+        ...(role === 'TEACHER' && subject.trim() ? { subject: subject.trim() } : {}),
+        ...(role === 'STUDENT' && gradeLevel.trim() ? { gradeLevel: gradeLevel.trim() } : {}),
+      });
       toast.success('Account provisioned', `${created.email} can sign in as ${role.toLowerCase()}.`);
       setName('');
       setEmail('');
       setPassword('');
+      setSubject('');
+      setGradeLevel('');
     } catch (caught) {
       if (caught instanceof ApiError) {
         const mapped: Record<string, string> = {};
@@ -93,6 +116,20 @@ export function AdminPeoplePage() {
       } else {
         setProvisionError('The account could not be provisioned.');
       }
+    }
+  }
+
+  async function onResetSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!resetTarget) return;
+    setResetError(null);
+    try {
+      await resetPassword.mutateAsync({ id: resetTarget.id, newPassword: resetDraft });
+      toast.success('Password reset', `Updated password for ${resetTarget.email}.`);
+      setResetTarget(null);
+      setResetDraft('');
+    } catch (caught) {
+      setResetError(caught instanceof ApiError ? caught.message : 'Could not reset password.');
     }
   }
 
@@ -143,6 +180,22 @@ export function AdminPeoplePage() {
               </div>
             </Field>
 
+            <Field
+              label="Teaching subject / specialty (optional)"
+              htmlFor="invite-subject"
+              hint="Pre-assigns the teacher's subject so the AI assistant adapts to it immediately."
+            >
+              <Input
+                id="invite-subject"
+                type="text"
+                autoComplete="off"
+                placeholder="e.g. Biology, Physics, Computer Science"
+                value={inviteSubject}
+                onChange={(event) => setInviteSubject(event.target.value)}
+                disabled={invite.isPending}
+              />
+            </Field>
+
             {inviteError ? <ErrorNote message={inviteError} /> : null}
 
             <Button type="submit" loading={invite.isPending} icon={<UserPlus className="h-4 w-4" aria-hidden />}>
@@ -171,7 +224,7 @@ export function AdminPeoplePage() {
         <Card>
           <CardHeader
             title="Provision an account"
-            subtitle="Admin-only. Creates a teacher or another administrator directly."
+            subtitle="Admin-only. Create a student, teacher or administrator directly with their specialty."
           />
           <form onSubmit={onProvision} className="space-y-4 p-5" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -222,18 +275,49 @@ export function AdminPeoplePage() {
               />
             </Field>
 
-            <Field label="Role" htmlFor="provision-role">
-              <Select
-                id="provision-role"
-                value={role}
-                onChange={(event) => setRole(event.target.value as 'TEACHER' | 'ADMIN')}
-                disabled={provision.isPending}
-                className="h-11 w-full"
-              >
-                <option value="TEACHER">Teacher</option>
-                <option value="ADMIN">Administrator</option>
-              </Select>
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Role" htmlFor="provision-role">
+                <Select
+                  id="provision-role"
+                  value={role}
+                  onChange={(event) => setRole(event.target.value as 'STUDENT' | 'TEACHER' | 'ADMIN')}
+                  disabled={provision.isPending}
+                  className="h-11 w-full"
+                >
+                  <option value="TEACHER">Teacher</option>
+                  <option value="STUDENT">Student</option>
+                  <option value="ADMIN">Administrator</option>
+                </Select>
+              </Field>
+
+              {role === 'TEACHER' ? (
+                <Field label="Teaching subject / specialty" htmlFor="provision-subject">
+                  <Input
+                    id="provision-subject"
+                    autoComplete="off"
+                    placeholder="e.g. Biology, Mathematics"
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                    disabled={provision.isPending}
+                  />
+                </Field>
+              ) : role === 'STUDENT' ? (
+                <Field label="Grade / program level" htmlFor="provision-grade">
+                  <Input
+                    id="provision-grade"
+                    autoComplete="off"
+                    placeholder="e.g. Grade 10, B.Tech Year 2"
+                    value={gradeLevel}
+                    onChange={(event) => setGradeLevel(event.target.value)}
+                    disabled={provision.isPending}
+                  />
+                </Field>
+              ) : (
+                <div className="flex items-end pb-2 text-[12px] text-subtle">
+                  Administrators manage accounts, invites and logs.
+                </div>
+              )}
+            </div>
 
             {provisionError ? <ErrorNote message={provisionError} /> : null}
 
@@ -327,6 +411,7 @@ export function AdminPeoplePage() {
                     <th className="px-4 py-2.5 font-medium">Account</th>
                     <th className="px-3 py-2.5 font-medium">Role</th>
                     <th className="px-3 py-2.5 font-medium">State</th>
+                    <th className="px-2 py-2.5" />
                   </tr>
                 </thead>
                 <tbody>
@@ -339,10 +424,30 @@ export function AdminPeoplePage() {
                         </p>
                       </td>
                       <td className="px-3 py-2.5">
-                        <RoleBadge role={row.role} size="sm" />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <RoleBadge role={row.role} size="sm" />
+                          {row.subject ? (
+                            <span className="text-[11px] text-muted">{row.subject}</span>
+                          ) : row.gradeLevel ? (
+                            <span className="text-[11px] text-muted">{row.gradeLevel}</span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-3 py-2.5">
                         <StatusChip status={row.status} />
+                      </td>
+                      <td className="px-2 py-2.5 text-right">
+                        <IconButton
+                          label={`Reset password for ${row.email}`}
+                          size="sm"
+                          onClick={() => {
+                            setResetTarget(row);
+                            setResetDraft('');
+                            setResetError(null);
+                          }}
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                        </IconButton>
                       </td>
                     </tr>
                   ))}
@@ -355,8 +460,39 @@ export function AdminPeoplePage() {
 
       <p className="mt-6 flex items-start gap-2 text-[11.5px] leading-relaxed text-subtle">
         <Users className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-        Every provisioning and invitation action is authorised on the server and recorded in the account audit trail.
+        Every provisioning, password reset and invitation action is authorised on the server and recorded in the account audit trail.
       </p>
+
+      <Modal
+        open={Boolean(resetTarget)}
+        onClose={() => setResetTarget(null)}
+        title="Reset user password"
+        description={resetTarget ? `Set a new password for ${resetTarget.name} (${resetTarget.email}).` : undefined}
+      >
+        <form onSubmit={onResetSubmit} className="space-y-4" noValidate>
+          <Field label="New password" htmlFor="admin-reset-password" hint={PASSWORD_HINT}>
+            <Input
+              id="admin-reset-password"
+              type="text"
+              autoComplete="off"
+              placeholder="Enter temporary password"
+              value={resetDraft}
+              onChange={(event) => setResetDraft(event.target.value)}
+              disabled={resetPassword.isPending}
+              required
+            />
+          </Field>
+          {resetError ? <ErrorNote message={resetError} /> : null}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setResetTarget(null)} disabled={resetPassword.isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={resetPassword.isPending} icon={<KeyRound className="h-3.5 w-3.5" aria-hidden />}>
+              Reset password
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </AdminShell>
   );
 }

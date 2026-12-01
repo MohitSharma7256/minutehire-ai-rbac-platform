@@ -17,6 +17,8 @@ export interface UserSummaryRow {
   name: string;
   email: string;
   role: Role;
+  subject: string | null;
+  grade_level: string | null;
   is_active: number;
   email_verified_at: string | null;
   created_at: string;
@@ -81,10 +83,30 @@ export async function markEmailVerified(db: D1Database, id: string): Promise<voi
     .run();
 }
 
+export async function updateProfile(
+  db: D1Database,
+  id: string,
+  fields: { name: string; subject: string | null; gradeLevel: string | null },
+): Promise<void> {
+  const now = new Date().toISOString();
+  await db
+    .prepare('UPDATE users SET name = ?, subject = ?, grade_level = ?, updated_at = ? WHERE id = ?')
+    .bind(fields.name, fields.subject, fields.gradeLevel, now, id)
+    .run();
+}
+
+export async function updatePassword(db: D1Database, id: string, passwordHash: string): Promise<void> {
+  const now = new Date().toISOString();
+  await db
+    .prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
+    .bind(passwordHash, now, id)
+    .run();
+}
+
 export async function listRecent(db: D1Database, limit = 100): Promise<UserSummaryRow[]> {
   const rows = await db
     .prepare(
-      `SELECT id, name, email, role, is_active, email_verified_at, created_at, last_login_at
+      `SELECT id, name, email, role, subject, grade_level, is_active, email_verified_at, created_at, last_login_at
          FROM users
         ORDER BY created_at DESC, name ASC
         LIMIT ?`,

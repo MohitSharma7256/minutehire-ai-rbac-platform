@@ -39,6 +39,7 @@ function statementsFrom(sql: string): string[] {
  *  failure is ignored. Data in existing rows is never touched. */
 const OPTIONAL_COLUMNS = [
   'ALTER TABLE users ADD COLUMN email_verified_at TEXT',
+  'ALTER TABLE role_invitations ADD COLUMN subject TEXT',
 ];
 
 async function run(env: Env): Promise<void> {

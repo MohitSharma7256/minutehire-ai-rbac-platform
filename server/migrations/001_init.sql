@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS role_invitations (
   token_hash TEXT NOT NULL UNIQUE,
   email      TEXT NOT NULL,
   role       TEXT NOT NULL CHECK (role IN ('TEACHER')),
+  subject    TEXT,
   invited_by TEXT REFERENCES users (id) ON DELETE SET NULL,
   expires_at TEXT NOT NULL,
   used_at    TEXT,

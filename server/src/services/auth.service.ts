@@ -200,6 +200,7 @@ export async function registerStudent(
 export interface InvitationView {
   email: string;
   role: Role;
+  subject: string | null;
   expiresAt: string;
 }
 
@@ -209,7 +210,7 @@ export async function validateInvitation(env: Env, token: string): Promise<Invit
   if (!row) return null;
   if (row.used_at) return null;
   if (row.expires_at <= new Date().toISOString()) return null;
-  return { email: row.email, role: row.role, expiresAt: row.expires_at };
+  return { email: row.email, role: row.role, subject: row.subject ?? null, expiresAt: row.expires_at };
 }
 
 /**
@@ -218,7 +219,7 @@ export async function validateInvitation(env: Env, token: string): Promise<Invit
  */
 export async function registerFromInvitation(
   env: Env,
-  input: { token: string; fullName: string; password: string },
+  input: { token: string; fullName: string; subject?: string; password: string },
   context: RegistrationContext,
 ): Promise<RegistrationResult> {
   const tokenHash = await hashOpaqueToken(input.token);
@@ -258,6 +259,7 @@ export async function registerFromInvitation(
       email: invitation.email,
       passwordHash: await hashPassword(input.password),
       role: invitation.role,
+      subject: input.subject?.trim() || invitation.subject || null,
       isActive: 1,
       emailVerifiedAt: now,
     });
@@ -339,6 +341,7 @@ export interface NewInvitation {
   token: string;
   email: string;
   role: Role;
+  subject: string | null;
   expiresAt: string;
   inviteUrl: string;
 }
@@ -346,7 +349,7 @@ export interface NewInvitation {
 /** Admin-only: issue a single-use teacher invitation. */
 export async function createInvitation(
   env: Env,
-  input: { email: string; role: Role },
+  input: { email: string; role: Role; subject?: string },
   admin: { id: string; email: string },
   origin: string,
   ip: string,
@@ -373,11 +376,14 @@ export async function createInvitation(
   const expiresAt = new Date(Date.now() + INVITATION_TTL_SECONDS * 1000).toISOString();
   const id = crypto.randomUUID();
 
+  const subject = input.subject?.trim() || null;
+
   await invitationsRepo.create(env.DB, {
     id,
     tokenHash,
     email,
     role: 'TEACHER',
+    subject,
     invitedBy: admin.id,
     expiresAt,
     createdAt,
@@ -400,7 +406,7 @@ export async function createInvitation(
     text: `You have been invited to teach on MinuteHire AI.\n\nAccept the invitation (valid for 7 days):\n${inviteUrl}\n\nThe link can be used once. If you were not expecting this, ignore it.\n`,
   }).catch(() => undefined);
 
-  return { id, token, email, role: 'TEACHER', expiresAt, inviteUrl };
+  return { id, token, email, role: 'TEACHER', subject, expiresAt, inviteUrl };
 }
 
 export async function revokeInvitation(env: Env, id: string, adminId: string, ip: string): Promise<void> {
@@ -415,10 +421,10 @@ export async function revokeInvitation(env: Env, id: string, adminId: string, ip
   });
 }
 
-/** Admin-only provisioning for teacher or additional admin accounts. */
+/** Admin-only provisioning across Student, Teacher, and Admin accounts. */
 export async function provisionUser(
   env: Env,
-  input: { name: string; email: string; password: string; role: Role },
+  input: { name: string; email: string; password: string; role: Role; subject?: string; gradeLevel?: string },
   admin: { id: string; email: string },
   ip: string,
 ): Promise<SessionUser> {
@@ -439,6 +445,8 @@ export async function provisionUser(
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
+  const subject = input.role === 'TEACHER' ? input.subject?.trim() || null : null;
+  const gradeLevel = input.role === 'STUDENT' ? input.gradeLevel?.trim() || null : null;
   try {
     await usersRepo.create(env.DB, {
       id,
@@ -446,6 +454,8 @@ export async function provisionUser(
       email,
       passwordHash: await hashPassword(input.password),
       role: input.role,
+      subject,
+      gradeLevel,
       isActive: 1,
       emailVerifiedAt: now,
     });
@@ -469,6 +479,100 @@ export async function provisionUser(
   return publicProfile(created);
 }
 
+export async function updateProfile(
+  env: Env,
+  user: SessionUser,
+  input: { name: string; subject?: string | null; gradeLevel?: string | null },
+  ip: string,
+): Promise<SessionUser> {
+  const existing = await usersRepo.findById(env.DB, user.id);
+  if (!existing) throw errors.unauthenticated();
+
+  const subject =
+    user.role === 'TEACHER'
+      ? (input.subject === undefined ? existing.subject : input.subject?.trim() || null)
+      : existing.subject;
+  const gradeLevel =
+    user.role === 'STUDENT'
+      ? (input.gradeLevel === undefined ? existing.grade_level : input.gradeLevel?.trim() || null)
+      : existing.grade_level;
+
+  await usersRepo.updateProfile(env.DB, user.id, {
+    name: input.name.trim(),
+    subject,
+    gradeLevel,
+  });
+
+  await authEvents.record(env.DB, {
+    event: 'PROFILE_UPDATED',
+    outcome: 'SUCCESS',
+    email: existing.email,
+    userId: existing.id,
+    role: existing.role,
+    ip,
+  });
+
+  const updated = await usersRepo.findById(env.DB, user.id);
+  if (!updated) throw errors.internal('Profile update failed.');
+  return publicProfile(updated);
+}
+
+export async function changePassword(
+  env: Env,
+  user: SessionUser,
+  input: { currentPassword: string; newPassword: string },
+  ip: string,
+): Promise<void> {
+  const existing = await usersRepo.findById(env.DB, user.id);
+  if (!existing) throw errors.unauthenticated();
+
+  const valid = await verifyPassword(input.currentPassword, existing.password_hash);
+  if (!valid) {
+    await authEvents.record(env.DB, {
+      event: 'PASSWORD_CHANGED',
+      outcome: 'FAILED',
+      email: existing.email,
+      userId: existing.id,
+      role: existing.role,
+      reason: 'INVALID_CURRENT_PASSWORD',
+      ip,
+    });
+    throw errors.invalidCredentials();
+  }
+
+  await usersRepo.updatePassword(env.DB, user.id, await hashPassword(input.newPassword));
+  await authEvents.record(env.DB, {
+    event: 'PASSWORD_CHANGED',
+    outcome: 'SUCCESS',
+    email: existing.email,
+    userId: existing.id,
+    role: existing.role,
+    ip,
+  });
+}
+
+export async function adminResetPassword(
+  env: Env,
+  targetUserId: string,
+  newPassword: string,
+  admin: { id: string; email: string },
+  ip: string,
+): Promise<void> {
+  const target = await usersRepo.findById(env.DB, targetUserId);
+  if (!target) throw errors.notFound('We could not find that account.');
+
+  await usersRepo.updatePassword(env.DB, target.id, await hashPassword(newPassword));
+  await authEvents.record(env.DB, {
+    event: 'PASSWORD_RESET_BY_ADMIN',
+    outcome: 'SUCCESS',
+    email: target.email,
+    userId: admin.id,
+    role: target.role,
+    reason: `TARGET_${target.id}`,
+    ip,
+  });
+}
+
 export async function listInvitations(env: Env) {
   const rows = await invitationsRepo.list(env.DB);
   const now = new Date().toISOString();
@@ -476,6 +580,7 @@ export async function listInvitations(env: Env) {
     id: row.id,
     email: row.email,
     role: row.role,
+    subject: row.subject ?? null,
     status: row.used_at ? 'USED' : row.expires_at <= now ? 'EXPIRED' : 'PENDING',
     expiresAt: row.expires_at,
     usedAt: row.used_at,

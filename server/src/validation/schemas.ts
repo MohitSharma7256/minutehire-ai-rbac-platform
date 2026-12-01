@@ -44,6 +44,7 @@ export const invitationRegisterSchema = z
   .object({
     token: z.string().trim().min(16, 'This invitation link is incomplete.').max(128),
     fullName: z.string().trim().min(2, 'Enter your full name.').max(80, 'Keep your name under 80 characters.'),
+    subject: z.string().trim().max(80, 'Keep subject under 80 characters.').optional(),
     password: strongPasswordSchema,
     confirmPassword: z.string().min(1, 'Confirm your password.'),
     termsAccepted: z.literal(true, {
@@ -66,15 +67,17 @@ export const verifyEmailSchema = z
 
 export const resendVerificationSchema = z.object({ email: emailSchema }).strict();
 
-/** Admin-only account provisioning. Role is validated against the enum. */
+/** Admin-only account provisioning across all organisation roles. */
 export const provisionUserSchema = z
   .object({
     name: z.string().trim().min(2, 'Enter a full name.').max(80),
     email: emailSchema,
     password: strongPasswordSchema,
-    role: z.enum(['TEACHER', 'ADMIN'], {
-      errorMap: () => ({ message: 'Provision teacher or admin accounts only.' }),
+    role: z.enum(['STUDENT', 'TEACHER', 'ADMIN'], {
+      errorMap: () => ({ message: 'Select a valid role.' }),
     }),
+    subject: z.string().trim().max(80, 'Keep subject under 80 characters.').optional(),
+    gradeLevel: z.string().trim().max(60, 'Keep grade level under 60 characters.').optional(),
   })
   .strict();
 
@@ -83,6 +86,33 @@ export const createInvitationSchema = z
   .object({
     email: emailSchema,
     role: z.literal('TEACHER').default('TEACHER'),
+    subject: z.string().trim().max(80, 'Keep subject under 80 characters.').optional(),
+  })
+  .strict();
+
+export const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Enter your full name.').max(80, 'Keep your name under 80 characters.'),
+    subject: z.string().trim().max(80, 'Keep subject under 80 characters.').nullable().optional(),
+    gradeLevel: z.string().trim().max(60, 'Keep grade level under 60 characters.').nullable().optional(),
+  })
+  .strict();
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password.').max(128),
+    newPassword: strongPasswordSchema,
+    confirmPassword: z.string().min(1, 'Confirm your new password.'),
+  })
+  .strict()
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    message: 'New passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
+export const adminResetPasswordSchema = z
+  .object({
+    newPassword: strongPasswordSchema,
   })
   .strict();
 

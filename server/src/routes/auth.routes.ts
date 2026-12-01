@@ -3,19 +3,23 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { Context } from 'hono';
 import type { AppBindings } from '../types';
 import {
+  changePasswordSchema,
   invitationRegisterSchema,
   invitationTokenSchema,
   loginSchema,
   parse,
   registerSchema,
   resendVerificationSchema,
+  updateProfileSchema,
   verifyEmailSchema,
 } from '../validation/schemas';
 import {
+  changePassword,
   login,
   registerFromInvitation,
   registerStudent,
   resendVerification,
+  updateProfile,
   validateInvitation,
   verifyEmail,
 } from '../services/auth.service';
@@ -176,4 +180,18 @@ authRoutes.post('/logout', (c) => {
 authRoutes.get('/me', requireAuth, (c) => {
   const user = c.get('user');
   return ok(c, { user });
+});
+
+authRoutes.patch('/me', requireAuth, async (c) => {
+  const user = c.get('user');
+  const payload = parse(updateProfileSchema, await c.req.json().catch(() => ({})));
+  const updated = await updateProfile(c.env, user, payload, clientIp(c));
+  return ok(c, { user: updated });
+});
+
+authRoutes.post('/change-password', requireAuth, async (c) => {
+  const user = c.get('user');
+  const payload = parse(changePasswordSchema, await c.req.json().catch(() => ({})));
+  await changePassword(c.env, user, payload, clientIp(c));
+  return ok(c, { updated: true });
 });

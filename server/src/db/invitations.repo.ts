@@ -5,6 +5,7 @@ export interface InvitationRow {
   token_hash: string;
   email: string;
   role: Role;
+  subject: string | null;
   invited_by: string | null;
   expires_at: string;
   used_at: string | null;
@@ -18,6 +19,7 @@ export async function create(
     tokenHash: string;
     email: string;
     role: Role;
+    subject?: string | null;
     invitedBy: string;
     expiresAt: string;
     createdAt: string;
@@ -25,14 +27,15 @@ export async function create(
 ): Promise<void> {
   await db
     .prepare(
-      `INSERT INTO role_invitations (id, token_hash, email, role, invited_by, expires_at, used_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, NULL, ?)`,
+      `INSERT INTO role_invitations (id, token_hash, email, role, subject, invited_by, expires_at, used_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
     )
     .bind(
       invitation.id,
       invitation.tokenHash,
       invitation.email,
       invitation.role,
+      invitation.subject ?? null,
       invitation.invitedBy,
       invitation.expiresAt,
       invitation.createdAt,

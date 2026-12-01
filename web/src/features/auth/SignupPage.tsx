@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -511,6 +511,7 @@ export function SignupPage() {
 interface InvitationView {
   email: string;
   role: Role;
+  subject?: string | null;
   expiresAt: string;
 }
 
@@ -528,7 +529,14 @@ export function InvitationSignupPage() {
   });
 
   const [fullName, setFullName] = useState('');
+  const [subject, setSubject] = useState('');
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (invitation.data?.subject) {
+      setSubject((current) => current || invitation.data?.subject || '');
+    }
+  }, [invitation.data?.subject]);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [terms, setTerms] = useState(false);
   const [touched, setTouched] = useState({ fullName: false, password: false, confirmPassword: false });
@@ -579,6 +587,7 @@ export function InvitationSignupPage() {
         body: {
           token,
           fullName: fullName.trim(),
+          ...(subject.trim() ? { subject: subject.trim() } : {}),
           password,
           confirmPassword,
           termsAccepted: true,
@@ -689,6 +698,22 @@ export function InvitationSignupPage() {
             required
           />
         </div>
+      </Field>
+
+      <Field
+        label="Teaching subject / specialty"
+        htmlFor="invite-signup-subject"
+        hint="The AI assistant adapts lesson plans and quizzes to this subject."
+      >
+        <Input
+          id="invite-signup-subject"
+          name="subject"
+          type="text"
+          placeholder="e.g. Biology, Physics, Computer Science"
+          value={subject}
+          onChange={(event) => setSubject(event.target.value)}
+          disabled={submitting}
+        />
       </Field>
 
       <div className="space-y-2">

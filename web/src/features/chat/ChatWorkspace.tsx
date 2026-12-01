@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { GraduationCap, Mic, Pencil, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
 import { ChatShell } from '../../components/layout/ChatShell';
+import { ProfileModal } from '../../components/layout/ProfileModal';
 import { Button, Modal, RoleBadge } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { useSession } from '../../providers/session';
@@ -92,6 +93,7 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
   const [renameTarget, setRenameTarget] = useState<Conversation | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null);
   const [titleDraft, setTitleDraft] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const conversations = conversationsQuery.data ?? [];
   const activeConversation = conversationQuery.data?.conversation ?? conversations.find((item) => item.id === activeId) ?? null;
@@ -243,8 +245,28 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
             <h1 className="truncate text-[13.5px] font-semibold text-ink">
               {activeConversation?.title ?? 'New conversation'}
             </h1>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-subtle">
+            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-subtle">
               <RoleBadge role={mode} size="sm" />
+              {mode === 'TEACHER' ? (
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[10.5px] font-medium text-ink-2 transition-colors hover:border-line-strong"
+                  title="Edit teaching subject / specialty"
+                >
+                  {user?.subject ? `Specialty: ${user.subject}` : 'Set teaching specialty'}
+                </button>
+              ) : null}
+              {mode === 'STUDENT' && user?.gradeLevel ? (
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[10.5px] font-medium text-ink-2 transition-colors hover:border-line-strong"
+                  title="Edit grade / program level"
+                >
+                  {user.gradeLevel}
+                </button>
+              ) : null}
               <span>{messages.length > 0 ? `${messages.length} messages` : 'Ready when you are'}</span>
             </p>
           </div>
@@ -449,6 +471,7 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
         }
       />
 
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
 }

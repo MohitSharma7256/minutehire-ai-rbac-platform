@@ -228,6 +228,9 @@ export function LoginPage() {
                 Create a student account
               </Link>
             </p>
+            <p className="mt-1.5 text-center text-[11.5px] text-subtle">
+              Forgot your password? Ask your administrator to reset it, or change it in your profile after signing in.
+            </p>
 
             {DEV_ACCOUNTS.length > 0 ? (
               <div className="mt-6 border-t border-line pt-4">
