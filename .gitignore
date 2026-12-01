@@ -3,6 +3,7 @@ dist/
 dist-worker/
 dist-web/
 .wrangler/
+data/
 .dev.vars
 .secrets/
 .env

@@ -6,6 +6,7 @@ import { Button, Field, Input, RoleBadge } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { HOME_BY_ROLE, useSession } from '../../providers/session';
 import { ApiError } from '../../lib/api';
+import { SocialAuthButtons } from './SocialAuthButtons';
 import type { Role } from '../../types';
 
 /**
@@ -218,6 +219,8 @@ export function LoginPage() {
                 {submitting ? 'Signing in…' : cooldown > 0 ? `Please wait ${cooldown}s` : 'Sign in'}
               </Button>
             </form>
+
+            <SocialAuthButtons disabled={submitting} verb="continue" />
 
             <p className="mt-4 text-center text-[12.5px] text-muted">
               New to MinuteHire AI?{' '}

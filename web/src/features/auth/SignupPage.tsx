@@ -19,6 +19,7 @@ import { BrandWordmark } from '../../components/layout/Brand';
 import { Button, ErrorNote, Field, Input, Skeleton } from '../../components/ui';
 import { useSession } from '../../providers/session';
 import { api, ApiError, type FieldIssue } from '../../lib/api';
+import { SocialAuthButtons } from './SocialAuthButtons';
 import type { Role, User } from '../../types';
 
 /* ------------------------------- helpers ------------------------------- */
@@ -499,6 +500,8 @@ export function SignupPage() {
           Passwords are hashed with PBKDF2. The server assigns the student role.
         </p>
       </form>
+
+      <SocialAuthButtons disabled={submitting} verb="sign up" />
     </SignupLayout>
   );
 }
