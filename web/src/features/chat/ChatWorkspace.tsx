@@ -110,6 +110,17 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
     if (mostRecent) setParams({ c: mostRecent.id }, { replace: true });
   }, [activeId, conversations, conversationsQuery.isSuccess, setParams]);
 
+  // Recover cleanly if the active ?c= thread no longer exists on the server (e.g. stale URL or container restart).
+  const refetchConversations = conversationsQuery.refetch;
+  useEffect(() => {
+    if (!activeId || !conversationQuery.isError) return;
+    const err = conversationQuery.error;
+    if (err instanceof ApiError && err.status === 404) {
+      setParams({}, { replace: true });
+      void refetchConversations();
+    }
+  }, [activeId, conversationQuery.isError, conversationQuery.error, refetchConversations, setParams]);
+
   const copy = WORKSPACE_COPY[mode];
   const title = copy.title;
   const subtitle = copy.subtitle;
@@ -128,8 +139,13 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
     }
   }
 
-  async function sendTurn(conversationId: string, content: string, source: InputSource) {
-    const clientMessageId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  async function executeTurn(
+    conversationId: string,
+    content: string,
+    source: InputSource,
+    clientMessageId: string,
+    allowMissingRecovery = true,
+  ) {
     setPending({ content, source, clientMessageId, failed: null });
     try {
       const result = await sendMutation.mutateAsync({ conversationId, content, source, clientMessageId });
@@ -137,11 +153,24 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
       if (speech.enabled) speech.speak(result.assistantMessage.content);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : new ApiError('NETWORK_ERROR', 0, 'We could not reach the assistant.');
+      if (allowMissingRecovery && apiError.status === 404) {
+        const freshId = await startConversation();
+        void conversationsQuery.refetch();
+        if (freshId) {
+          await executeTurn(freshId, content, source, clientMessageId, false);
+          return;
+        }
+      }
       setPending((current) => (current ? { ...current, failed: apiError } : null));
       if (apiError.code === 'UNAUTHENTICATED') {
         toast.error('Your session expired. Please sign in again.');
       }
     }
+  }
+
+  async function sendTurn(conversationId: string, content: string, source: InputSource) {
+    const clientMessageId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    await executeTurn(conversationId, content, source, clientMessageId);
   }
 
   async function handleSend(content: string, source: InputSource) {
@@ -165,19 +194,16 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
   }
 
   function retryPending() {
-    if (!pending || !activeId) return;
+    if (!pending) return;
     const { content, source, clientMessageId } = pending;
-    setPending({ content, source, clientMessageId, failed: null });
-    sendMutation
-      .mutateAsync({ conversationId: activeId, content, source, clientMessageId })
-      .then((result) => {
-        setPending(null);
-        if (speech.enabled) speech.speak(result.assistantMessage.content);
-      })
-      .catch((error) => {
-        const apiError = error instanceof ApiError ? error : new ApiError('NETWORK_ERROR', 0, 'We could not reach the assistant.');
-        setPending((current) => (current ? { ...current, failed: apiError } : null));
-      });
+    void (async () => {
+      let conversationId = activeId;
+      if (!conversationId) {
+        conversationId = await startConversation();
+        if (!conversationId) return;
+      }
+      await executeTurn(conversationId, content, source, clientMessageId);
+    })();
   }
 
   const rail = (

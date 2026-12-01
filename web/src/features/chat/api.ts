@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import type { Conversation, InputSource, Message } from '../../types';
 
 export function useConversations() {
@@ -13,6 +13,7 @@ export function useConversation(id: string | null) {
   return useQuery({
     queryKey: ['conversation', id],
     enabled: Boolean(id),
+    retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
     queryFn: async () => {
       const response = await api<{ conversation: Conversation; messages: Message[] }>(`/conversations/${id}`);
       return response.data;
