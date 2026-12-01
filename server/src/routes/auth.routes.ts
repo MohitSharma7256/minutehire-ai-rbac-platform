@@ -31,10 +31,11 @@ const loginLimiter = new FixedWindowLimiter(LIMITS.loginAttempts, LIMITS.loginWi
 const signupLimiter = new FixedWindowLimiter(40, 15 * 60 * 1000);
 const verificationLimiter = new FixedWindowLimiter(30, 15 * 60 * 1000);
 
-function isSecureRequest(url: string): boolean {
-  const parsed = new URL(url);
-  if (parsed.protocol === 'https:') return true;
-  return false;
+function isSecureRequest(c: Context<AppBindings>): boolean {
+  const forwardedProto = c.req.header('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  if (forwardedProto === 'https') return true;
+  const parsed = new URL(c.req.url);
+  return parsed.protocol === 'https:';
 }
 
 function clientIp(c: Context<AppBindings>): string {
@@ -59,7 +60,7 @@ function setSessionCookie(c: Context<AppBindings>, token: string): void {
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'Lax',
-    secure: isSecureRequest(c.req.url),
+    secure: isSecureRequest(c),
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
   });
@@ -165,7 +166,7 @@ authRoutes.post('/logout', (c) => {
   if (existing) {
     deleteCookie(c, SESSION_COOKIE, {
       path: '/',
-      secure: isSecureRequest(c.req.url),
+      secure: isSecureRequest(c),
       sameSite: 'Lax',
     });
   }

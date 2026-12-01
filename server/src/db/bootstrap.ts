@@ -62,7 +62,7 @@ async function run(env: Env): Promise<void> {
       `INSERT OR IGNORE INTO users (id, name, email, password_hash, role, is_active, subject, grade_level, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
     ).bind(
-      crypto.randomUUID(),
+      account.id,
       account.name,
       account.email,
       account.passwordHash,

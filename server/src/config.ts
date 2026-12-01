@@ -1,6 +1,7 @@
 import type { Role } from './types';
 
 export interface SeedAccount {
+  id: string;
   name: string;
   email: string;
   role: Role;
@@ -11,11 +12,14 @@ export interface SeedAccount {
 
 /**
  * Demo accounts provisioned idempotently on first boot.
- * Only password *hashes* live here; the plaintext credentials are documented
+ * Deterministic UUIDs keep active session JWTs valid even if an ephemeral
+ * container restarts and re-seeds the database.
+ * Only password *hashes* live here; plaintext credentials are documented
  * in docs/submission.md and never shipped to the browser.
  */
 export const SEED_ACCOUNTS: SeedAccount[] = [
   {
+    id: '11111111-1111-4111-8111-111111111101',
     name: 'Avery Chen',
     email: 'admin@minutehire.ai',
     role: 'ADMIN',
@@ -23,6 +27,7 @@ export const SEED_ACCOUNTS: SeedAccount[] = [
       'pbkdf2$sha256$100000$TYe3C11WhEpx+EN5FT9oTA==$C1AlQ99DcMFKoXE0SXc8hxEKpFCKFLrGYOTfxUOgD/I=',
   },
   {
+    id: '11111111-1111-4111-8111-111111111102',
     name: 'Priya Raman',
     email: 'teacher@minutehire.ai',
     role: 'TEACHER',
@@ -31,6 +36,7 @@ export const SEED_ACCOUNTS: SeedAccount[] = [
       'pbkdf2$sha256$100000$MiMr4gq5BYFPHnTjDtrpRA==$uZwnF5ojurJOrqGjSh72c5+SpYBqo0Stx8IMjpTUZCI=',
   },
   {
+    id: '11111111-1111-4111-8111-111111111103',
     name: 'Noah Fischer',
     email: 'student@minutehire.ai',
     role: 'STUDENT',
@@ -39,6 +45,7 @@ export const SEED_ACCOUNTS: SeedAccount[] = [
       'pbkdf2$sha256$100000$2Ja/d7s3R9RgrH1FCbN0wQ==$OzwT3EjDFReuNF21QcNkwEswc4Ng6NX5kY7I46C9srQ=',
   },
   {
+    id: '11111111-1111-4111-8111-111111111104',
     name: 'Mia Okafor',
     email: 'student2@minutehire.ai',
     role: 'STUDENT',
