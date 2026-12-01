@@ -74,7 +74,7 @@ export function SocialAuthButtons({
         <div className="flex-1 border-t border-line" />
       </div>
 
-      <div className="mt-3.5 grid grid-cols-3 gap-2">
+      <div className="mt-3.5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
         {PROVIDERS.map((provider) => (
           <button
             key={provider.id}
@@ -88,7 +88,7 @@ export function SocialAuthButtons({
                 'Use your email and password credentials to sign in.',
               )
             }
-            className="flex h-10 items-center justify-center gap-2 rounded-[9px] border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-2 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-[9px] border border-line bg-surface px-2 text-[12px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-2 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 sm:gap-2 sm:px-2.5 sm:text-[12.5px]"
           >
             {provider.icon}
             <span>{provider.label}</span>
@@ -98,3 +98,4 @@ export function SocialAuthButtons({
     </div>
   );
 }
+

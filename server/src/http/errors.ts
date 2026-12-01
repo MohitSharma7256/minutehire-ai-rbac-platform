@@ -15,6 +15,7 @@ export type ErrorCode =
   | 'EMAIL_NOT_CONFIGURED'
   | 'NOT_FOUND'
   | 'CONVERSATION_LIMIT'
+  | 'CONVERSATION_MESSAGE_LIMIT'
   | 'DUPLICATE_MESSAGE'
   | 'RATE_LIMITED'
   | 'AI_NOT_CONFIGURED'
@@ -97,6 +98,12 @@ export const errors = {
     new AppError('NOT_FOUND', 404, message),
   conversationLimit: () =>
     new AppError('CONVERSATION_LIMIT', 409, 'You have reached the conversation limit. Delete one to continue.'),
+  conversationMessageLimit: (limit: number) =>
+    new AppError(
+      'CONVERSATION_MESSAGE_LIMIT',
+      409,
+      `This conversation has reached its ${limit}-message limit. Start a new conversation to continue.`,
+    ),
   duplicate: () => new AppError('DUPLICATE_MESSAGE', 409, 'This message was already sent.'),
   rateLimited: (retryAfterSeconds: number) =>
     new AppError('RATE_LIMITED', 429, `Too many requests. Try again in ${retryAfterSeconds}s.`, {

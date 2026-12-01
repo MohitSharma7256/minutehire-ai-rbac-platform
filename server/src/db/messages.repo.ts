@@ -95,6 +95,14 @@ export async function findAssistantAfter(
     .first<MessageRow>();
 }
 
+export async function countByConversation(db: D1Database, conversationId: string): Promise<number> {
+  const row = await db
+    .prepare('SELECT COUNT(*) AS count FROM messages WHERE conversation_id = ?')
+    .bind(conversationId)
+    .first<{ count: number }>();
+  return row?.count ?? 0;
+}
+
 export async function countAll(db: D1Database): Promise<number> {
   const row = await db.prepare('SELECT COUNT(*) AS count FROM messages').first<{ count: number }>();
   return row?.count ?? 0;

@@ -122,15 +122,20 @@ export function MessageList({
           ) : null}
 
           {thinking ? (
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+            <div className="flex items-start gap-2.5 animate-fade-up" role="status" aria-live="polite">
+              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-night text-[10px] font-semibold text-white ring-2 ring-brand/30 animate-pulse">
+                AI
               </div>
-              <div className="thinking flex items-center gap-1 rounded-[14px] border border-line bg-surface-2 px-3.5 py-3">
-                <span />
-                <span />
-                <span />
-                <span className="sr-only">The assistant is thinking</span>
+              <div className="w-full max-w-[260px] rounded-[16px] rounded-tl-[5px] border border-line bg-surface-2 px-4 py-3 sm:max-w-[320px]">
+                <div className="flex items-center gap-2">
+                  <div className="thinking flex items-center gap-1" aria-hidden>
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <span className="text-[12px] font-medium text-muted">Thinking &amp; generating reply…</span>
+                </div>
+                <div className="skeleton mt-2.5 h-2 w-3/4" aria-hidden />
               </div>
             </div>
           ) : null}

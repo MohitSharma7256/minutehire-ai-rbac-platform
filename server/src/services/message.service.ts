@@ -78,6 +78,10 @@ export async function sendMessage(
   const now = new Date().toISOString();
 
   if (!userMessage) {
+    const existingCount = await messagesRepo.countByConversation(env.DB, conversationId);
+    if (existingCount >= LIMITS.messagesPerConversation) {
+      throw errors.conversationMessageLimit(LIMITS.messagesPerConversation);
+    }
     userMessage = await messagesRepo.insert(env.DB, {
       id: crypto.randomUUID(),
       conversationId,

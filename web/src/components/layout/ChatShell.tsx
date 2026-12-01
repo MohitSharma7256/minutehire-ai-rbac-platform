@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, LayoutDashboard, Menu, Volume2 } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Menu, Volume2, VolumeX } from 'lucide-react';
 import { useSession } from '../../providers/session';
 import { RoleBadge, IconButton, Switch } from '../ui';
 import { BrandWordmark } from './Brand';
@@ -45,10 +45,20 @@ export function ChatShell({ title, subtitle, rail, children, onOpenRail, ttsEnab
               <RoleBadge role={user.role} size="sm" />
             </div>
             {onTtsChange !== undefined ? (
-              <div className="hidden items-center gap-1.5 text-muted md:flex">
-                <Volume2 className="h-4 w-4" aria-hidden />
-                <Switch checked={Boolean(ttsEnabled)} onChange={onTtsChange} label="Read replies" />
-              </div>
+              <>
+                <div className="hidden items-center gap-1.5 text-muted md:flex">
+                  <Volume2 className="h-4 w-4" aria-hidden />
+                  <Switch checked={Boolean(ttsEnabled)} onChange={onTtsChange} label="Read replies" />
+                </div>
+                <IconButton
+                  label={ttsEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+                  onClick={() => onTtsChange(!ttsEnabled)}
+                  className="md:hidden"
+                  size="sm"
+                >
+                  {ttsEnabled ? <Volume2 className="h-4 w-4 text-brand-strong" /> : <VolumeX className="h-4 w-4 text-subtle" />}
+                </IconButton>
+              </>
             ) : null}
             {user.role === 'ADMIN' ? (
               <Link

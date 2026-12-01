@@ -66,6 +66,8 @@ const WORKSPACE_COPY = {
   },
 } as const;
 
+const MAX_MESSAGES_PER_CONVERSATION = 50;
+
 interface PendingTurn {
   content: string;
   source: InputSource;
@@ -267,7 +269,11 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
                   {user.gradeLevel}
                 </button>
               ) : null}
-              <span>{messages.length > 0 ? `${messages.length} messages` : 'Ready when you are'}</span>
+              <span>
+                {messages.length > 0
+                  ? `${messages.length} / ${MAX_MESSAGES_PER_CONVERSATION} messages`
+                  : 'Ready when you are'}
+              </span>
             </p>
           </div>
 
@@ -317,7 +323,7 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
           messages={messages}
           loading={Boolean(activeId) && conversationQuery.isLoading}
           pending={pending ? { content: pending.content, failed: pending.failed } : null}
-          thinking={sendMutation.isPending && !pending?.failed}
+          thinking={(sendMutation.isPending || (createMutation.isPending && Boolean(pending))) && !pending?.failed}
           speakingId={speech.speakingId}
           onRetry={retryPending}
           onReplay={(text, id) => speech.speak(text, id)}
@@ -376,11 +382,28 @@ export function ChatWorkspace({ mode }: { mode: 'STUDENT' | 'TEACHER' | 'ADMIN' 
           }
         />
 
+        {messages.length >= MAX_MESSAGES_PER_CONVERSATION ? (
+          <div className="border-t border-line bg-warn-soft/60 px-4 py-2.5 sm:px-6">
+            <div className="mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-2">
+              <p className="text-[12px] font-medium text-warn">
+                This conversation reached its {MAX_MESSAGES_PER_CONVERSATION}-message limit. Start a new thread to keep chatting.
+              </p>
+              <Button size="sm" variant="secondary" loading={createMutation.isPending} onClick={() => void startConversation()}>
+                New conversation
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         <Composer
           onSend={(content, source) => void handleSend(content, source)}
           sending={sendMutation.isPending}
-          disabled={createMutation.isPending}
-          placeholder={copy.placeholder}
+          disabled={createMutation.isPending || messages.length >= MAX_MESSAGES_PER_CONVERSATION}
+          placeholder={
+            messages.length >= MAX_MESSAGES_PER_CONVERSATION
+              ? 'Message limit reached — start a new conversation'
+              : copy.placeholder
+          }
           autoFocus={Boolean(activeId)}
           ttsSpeaking={speech.speaking}
           onStopTts={speech.stop}

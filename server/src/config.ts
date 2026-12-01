@@ -66,6 +66,7 @@ export const LIMITS = {
   messageMaxChars: 2000,
   messageHistory: 12,
   historyCharBudget: 7000,
+  messagesPerConversation: 50,
   conversationsPerUser: 60,
   loginAttempts: 6,
   loginWindowMs: 5 * 60 * 1000,
